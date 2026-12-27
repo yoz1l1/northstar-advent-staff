@@ -88,9 +88,9 @@ function normalizedNickname(input: unknown) {
   return String(input ?? "").normalize("NFKC").trim().toLowerCase();
 }
 
-function berlinToday() {
+function moscowToday() {
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Berlin",
+    timeZone: "Europe/Moscow",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -341,7 +341,7 @@ async function getCalendar(session: NonNullable<Awaited<ReturnType<typeof getSes
   if (error || !days) return fail(500, "CALENDAR_LOAD_FAILED");
 
   if (session.role === "chief") {
-    return response({ ok: true, today: berlinToday(), days });
+    return response({ ok: true, today: moscowToday(), days });
   }
 
   const { data: claims, error: claimsError } = await db.from("northstar_claims")
@@ -349,7 +349,7 @@ async function getCalendar(session: NonNullable<Awaited<ReturnType<typeof getSes
     .eq("staff_id", session.staffId);
   if (claimsError) return fail(500, "CLAIMS_LOAD_FAILED");
   const byDay = new Map((claims ?? []).map((c) => [Number(c.day_number), c]));
-  const today = berlinToday();
+  const today = moscowToday();
   const safeDays = days.map((d) => {
     const claim = byDay.get(Number(d.day_number));
     const canOpen = String(d.calendar_date) <= today;
@@ -373,14 +373,14 @@ async function getCalendar(session: NonNullable<Awaited<ReturnType<typeof getSes
 async function claimDay(body: Record<string, unknown>, session: NonNullable<Awaited<ReturnType<typeof getSession>>>) {
   if (session.role !== "employee" || !session.staffId) return fail(403, "EMPLOYEE_ONLY");
   const dayNumber = Number(body.day_number);
-  if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 14) return fail(400, "INVALID_DAY");
+  if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 10) return fail(400, "INVALID_DAY");
 
   const { data: day, error: dayError } = await db.from("northstar_calendar_days")
     .select("day_number,calendar_date")
     .eq("day_number", dayNumber)
     .maybeSingle();
   if (dayError || !day) return fail(404, "DAY_NOT_FOUND");
-  if (String(day.calendar_date) > berlinToday()) return fail(403, "DAY_NOT_OPEN_YET");
+  if (String(day.calendar_date) > moscowToday()) return fail(403, "DAY_NOT_OPEN_YET");
 
   const prizeCode = "NS-" + randomHex(4).toUpperCase() + "-" + randomHex(8).toUpperCase();
   const { data: claim, error } = await db.rpc("northstar_claim_random_prize", {
@@ -449,7 +449,7 @@ async function addBankPrize(body: Record<string, unknown>) {
   const dayNumber = Number(body.day_number);
   const title = String(body.title ?? "").trim().slice(0, 100);
   const prizeText = String(body.prize_text ?? "").trim().slice(0, 1200);
-  if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 14 || !title || !prizeText) {
+  if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 10 || !title || !prizeText) {
     return fail(400, "INVALID_PRIZE");
   }
 
@@ -547,7 +547,7 @@ async function updatePrize(body: Record<string, unknown>) {
   const dayNumber = Number(body.day_number);
   const title = String(body.title ?? "").trim().slice(0, 100);
   const prizeText = String(body.prize_text ?? "").trim().slice(0, 1200);
-  if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 14 || !title || !prizeText) {
+  if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 10 || !title || !prizeText) {
     return fail(400, "INVALID_PRIZE");
   }
   const { data, error } = await db.from("northstar_calendar_days")
