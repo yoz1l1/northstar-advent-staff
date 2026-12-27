@@ -100,19 +100,20 @@
 
     // Re-trigger the prize entrance whenever the modal changes from hidden to visible.
     const modal=document.getElementById("prize-modal");
-    if(modal && !modal.dataset.wsxRevealBound){
+    const prizeCard=modal && (modal.querySelector(".prize-modal") || modal);
+    if(modal && prizeCard && !modal.dataset.wsxRevealBound){
       modal.dataset.wsxRevealBound="1";
       let wasVisible=modal.classList.contains("show");
       const observer=new MutationObserver(()=>{
         const visible=modal.classList.contains("show");
         if(visible && !wasVisible){
           wasVisible=true;
-          modal.classList.remove("wsx-prize-reveal");
-          void modal.offsetWidth;
-          modal.classList.add("wsx-prize-reveal");
+          prizeCard.classList.remove("wsx-prize-reveal");
+          void prizeCard.offsetWidth;
+          prizeCard.classList.add("wsx-prize-reveal");
         }else if(!visible && wasVisible){
           wasVisible=false;
-          modal.classList.remove("wsx-prize-reveal");
+          prizeCard.classList.remove("wsx-prize-reveal");
         }
       });
       observer.observe(modal,{attributes:true,attributeFilter:["class"]});
