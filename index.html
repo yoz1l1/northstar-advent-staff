@@ -38,6 +38,26 @@
       if(!html.includes("<title>Weststar"))throw new Error("Файл сайта повреждён.");
       // Load prize-history and licensed festive-music controls before the app scripts.
       html=html.replace("</head>", '<script src="./weststar-extras.js?v=15"><\/script></head>');
+      // Final cleanup runs after the app markup has been assembled.
+      html=html.replace("</body>", `<style id="weststar-clean-background">
+        html,body{background:#0b211b!important;background-image:none!important}
+        body *{background-image:none!important;box-shadow:none!important}
+        body:before,body:after,body *:before,body *:after{content:none!important;display:none!important;background:none!important}
+      </style><script>
+        (() => {
+          const clean=()=>{
+            document.querySelectorAll("body *").forEach(node=>{
+              if(node.closest("#wsx-controls,#wsx-history-panel"))return;
+              const cs=getComputedStyle(node),r=node.getBoundingClientRect();
+              if(cs.backgroundImage!=="none")node.style.setProperty("background-image","none","important");
+              if(cs.background!=="rgba(0, 0, 0, 0)" && /url\\(/i.test(cs.background))node.style.setProperty("background","none","important");
+              if(["IMG","PICTURE","SVG","CANVAS"].includes(node.tagName) && r.width>innerWidth*.18 && r.height>innerHeight*.12)node.remove();
+            });
+          };
+          clean();
+          new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
+        })();
+      <\\/script></body>`);
       document.open();
       document.write(html);
       document.close();
