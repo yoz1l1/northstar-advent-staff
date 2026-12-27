@@ -39,8 +39,8 @@
       html=html.replace(/14\s+(дней|день|дня|окошек|окошка|призов)/gi,"10 $1");
       // Catch count text even when markup/entities separate the number and label.
       html=html.replace(/14(?=(?:\s|&nbsp;|&#160;|<[^>]*>)*призов)/gi,"10");
-      // Keep asynchronously rendered headline/count text in sync as well.
-      html=html.replace("</body>", '<script>(function(){const fix=()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/14\\s*призов/gi,"10 призов")};fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true})})();<\\/script></body>');
+      // Fix the homepage count even when the number and label are split across nested elements.
+      html=html.replace("</body>", '<script>(function(){const fix=()=>{document.querySelectorAll("body *").forEach(el=>{if(!el.children.length&&/^\\s*14\\s*$/.test(el.textContent)&&el.parentElement&&/призов/i.test(el.parentElement.textContent)&&/^\\s*14\\s*призов\\s*$/i.test(el.parentElement.textContent.trim()))el.textContent="10";if(el.children.length&&/^\\s*14\\s*призов\\s*$/i.test(el.textContent.trim())&&!Array.from(el.children).some(c=>/^\\s*14\\s*призов\\s*$/i.test(c.textContent.trim())))el.textContent="10 призов"});let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/14\\s*призов/gi,"10 призов")};fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true})})();<\\/script></body>');
       html=html.replace(/10 января/gi,"6 января");
       html=html.replace(/10\.01\.2027/g,"06.01.2027");
       html=html.replace(/10\/01\/2027/g,"06/01/2027");
