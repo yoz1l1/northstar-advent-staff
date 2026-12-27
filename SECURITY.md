@@ -8,7 +8,10 @@ The Northstar database tables use RLS with public-role table privileges revoked.
 
 - Chief and employee access keys are stored as PBKDF2 hashes with per-key salts.
 - Session tokens are random and only their SHA-256 hashes are stored in the database.
-- A session expires after 12 hours.
+- Employee access keys do not expire automatically; they remain valid until the chief revokes or replaces them.
+- A session expires after 12 hours. This is separate from the lifetime of the employee's access key.
+- Revoking a staff code invalidates its stored password hash, disables the staff profile, and deletes active sessions while retaining prize history.
+- Generating a new code for a revoked nickname reactivates that staff profile with a newly generated credential.
 - One prize claim per employee per calendar day is enforced by a database unique constraint.
 - The backend checks calendar eligibility using the Europe/Berlin date.
 - The chief-only archive and staff/key management actions require an authenticated chief session.
