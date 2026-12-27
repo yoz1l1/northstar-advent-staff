@@ -1,10 +1,10 @@
 # Security notes
 
-This repository is public by design. It contains the Northstar frontend/backend source and schema, but must never contain live credentials.
+This repository is public by design. It contains the Weststar frontend/backend source and schema, but must never contain live credentials.
 
 ## Supabase backend
 
-The Northstar database tables use RLS with public-role table privileges revoked. Only the server-side Edge Function uses the Supabase service-role credential. The Edge Function implements its own key/session authorization; the browser never receives the service-role secret.
+The Weststar database tables use RLS with public-role table privileges revoked. Only the server-side Edge Function uses the Supabase service-role credential. The Edge Function implements its own key/session authorization; the browser never receives the service-role secret.
 
 - Chief and employee access keys are stored as PBKDF2 hashes with per-key salts.
 - Session tokens are random and only their SHA-256 hashes are stored in the database.
@@ -28,6 +28,6 @@ The Supabase publishable key is designed for browser use, but it does not replac
 
 ## Current limitations
 
-The backend is deployed to Supabase. The visual website still needs its frontend login/calendar/admin screens connected to the Northstar Edge Function before employees can use the live service. Do not use the local browser-storage prototype for real employee access or production records.
+The backend is deployed to Supabase. The visual website still needs its frontend login/calendar/admin screens connected to the Weststar Edge Function before employees can use the live service. Do not use the local browser-storage prototype for real employee access or production records.
 
 If a secret is ever committed to Git, removing it in a later commit does not erase it from Git history. Revoke/rotate it immediately and clean history where appropriate.
