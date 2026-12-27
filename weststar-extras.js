@@ -124,6 +124,10 @@
         /* Softer, consistent forest-green and warm-gold surfaces. */
         .nav,.admin-tabs{border-color:rgba(225,213,181,.22)!important;background-color:rgba(7,25,24,.38)!important}
         .nav a,.nav button,.admin-tabs button{color:rgba(247,240,226,.86)!important}
+        /* Keep the selected login role dark on its light gold background. */
+        body .role-switch button.active,body .role-switch button[aria-selected="true"]{color:#1d261d!important;background:linear-gradient(135deg,#ead8ac,#c7a86c)!important;border-color:rgba(255,244,216,.55)!important;text-shadow:none!important;box-shadow:0 4px 15px rgba(203,167,102,.2)!important}
+        body .role-switch button:not(.active){color:#c6d0c2!important;background:transparent!important;text-shadow:none!important}
+        body .role-switch button:not(.active):hover{color:#f2d89e!important;background:rgba(228,202,145,.09)!important}
         .nav a:hover,.nav button:hover,.admin-tabs button:hover{color:#f2d89e!important}
         .admin-tabs button.active{color:#f2d89e!important;background:rgba(215,184,122,.13)!important}
         .calendar-frame{border-color:rgba(224,202,154,.30)!important;background:linear-gradient(145deg,rgba(26,54,49,.92),rgba(10,29,27,.95))!important;box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.045)!important}
