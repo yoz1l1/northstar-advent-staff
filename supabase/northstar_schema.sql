@@ -81,7 +81,7 @@ create table if not exists public.northstar_audit_events (
 
 insert into public.northstar_calendar_days (day_number, calendar_date, title, prize_text)
 select n::smallint, date '2026-12-28' + (n - 1), 'Сюрприз дня', ''
-from generate_series(1, 14) as n
+from generate_series(1, 10) as n
 on conflict (day_number) do nothing;
 
 alter table public.northstar_admin_credentials enable row level security;
@@ -175,7 +175,7 @@ begin
   if p_staff_id is null or p_prize_code is null or char_length(p_prize_code) > 80 then
     return jsonb_build_object('status', 'INVALID_REQUEST');
   end if;
-  if p_day_number is null or p_day_number < 1 or p_day_number > 14 then
+  if p_day_number is null or p_day_number < 1 or p_day_number > 10 then
     return jsonb_build_object('status', 'INVALID_DAY');
   end if;
 
@@ -190,7 +190,7 @@ begin
   select d.calendar_date into v_day_date
   from public.northstar_calendar_days as d where d.day_number = p_day_number;
   if v_day_date is null then return jsonb_build_object('status', 'DAY_NOT_FOUND'); end if;
-  if v_day_date > (v_now at time zone 'Europe/Berlin')::date then
+  if v_day_date > (v_now at time zone 'Europe/Moscow')::date then
     return jsonb_build_object('status', 'DAY_NOT_OPEN_YET');
   end if;
 
