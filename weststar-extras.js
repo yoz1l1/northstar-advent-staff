@@ -97,17 +97,18 @@
       });
       document.querySelectorAll("body *").forEach(node => {
         if (node.closest("#wsx-controls,#wsx-history-panel")) return;
-        const cs=getComputedStyle(node);
-        if (cs.position==="fixed" && node.getBoundingClientRect().height>2 &&
-            node.getBoundingClientRect().width>innerWidth*.45) {
-          node.style.setProperty("display","none","important");
-        }
+        const cs=getComputedStyle(node), rect=node.getBoundingClientRect();
+        // Remove image backgrounds even when the artwork is painted on a wrapper div.
+        if (cs.backgroundImage && cs.backgroundImage !== "none") node.style.setProperty("background-image","none","important");
+        if (cs.position==="fixed" && rect.height>2 && rect.width>innerWidth*.45) node.style.setProperty("display","none","important");
+        if ((node.tagName==="IMG" || node.tagName==="PICTURE" || node.tagName==="SVG") &&
+            rect.width>Math.max(180,innerWidth*.18) && rect.height>Math.max(80,innerHeight*.12)) node.remove();
       });
     };
     purgeEffects();
     if (!window.__wsxEffectPurgeObserver && document.body) {
       window.__wsxEffectPurgeObserver = new MutationObserver(purgeEffects);
-      window.__wsxEffectPurgeObserver.observe(document.body,{childList:true,subtree:true});
+      window.__wsxEffectPurgeObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
     }
   }
 
