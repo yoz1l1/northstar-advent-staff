@@ -74,7 +74,7 @@
     if (!document.head || document.getElementById("wsx-winter-style")) return;
     const style = el("style", { id: "wsx-winter-style" });
     style.textContent = `
-      html,body{min-height:100%;background:#101827!important;background-image:none!important}
+      html,body{min-height:100%;background:#0b211b!important;background-image:none!important}
       body{min-height:100vh;isolation:isolate;position:relative}
       body:before,body:after{display:none!important;content:none!important;background:none!important}
       *{background-image:none!important}
