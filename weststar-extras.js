@@ -12,7 +12,12 @@
     try {
       const copy = response.clone();
       const data = await copy.json();
-      if (data && data.ok && Array.isArray(data.days) && data.days.some(day => day && (day.claimed || day.prize))) {
+      if (data && data.ok && data.prize && Number.isInteger(Number(data.prize.day_number))) {
+        const prize = data.prize;
+        latestPrizes = latestPrizes.filter(item => Number(item.day) !== Number(prize.day_number));
+        latestPrizes.push({ day: prize.day_number, ...prize });
+        window.dispatchEvent(new CustomEvent(API_HISTORY_EVENT));
+      } else if (data && data.ok && Array.isArray(data.days) && data.days.some(day => day && (day.claimed || day.prize))) {
         latestPrizes = data.days.filter(day => day && day.prize).map(day => ({
           day: day.day_number, date: day.calendar_date, ...day.prize
         }));
