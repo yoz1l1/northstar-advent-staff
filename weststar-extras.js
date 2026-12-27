@@ -98,6 +98,29 @@
       });
     };
     stripDecorativeArtwork();
+    const removeSnowOverlay = () => {
+      document.querySelectorAll(
+        '[id*="snow" i],[class*="snow" i],[id*="flake" i],[class*="flake" i],[id*="falling" i],[class*="falling" i]'
+      ).forEach(node => {
+        if (!node.closest("#wsx-controls,#wsx-history-panel")) node.remove();
+      });
+      document.querySelectorAll("canvas").forEach(node => {
+        const rect=node.getBoundingClientRect();
+        const style=getComputedStyle(node);
+        if (rect.width >= innerWidth*0.7 && rect.height >= innerHeight*0.5 &&
+            ["fixed","absolute"].includes(style.position)) node.remove();
+      });
+      document.querySelectorAll("body,body *").forEach(node => {
+        if (node.closest("#wsx-controls,#wsx-history-panel")) return;
+        node.style.removeProperty("text-shadow");
+      });
+    };
+    removeSnowOverlay();
+    if (!window.__wsxSnowCleanupObserver && document.body) {
+      window.__wsxSnowCleanupObserver = new MutationObserver(removeSnowOverlay);
+      window.__wsxSnowCleanupObserver.observe(document.body,{childList:true,subtree:true});
+    }
+
     if (!window.__wsxPlainBgObserver && document.body) {
       window.__wsxPlainBgObserver = new MutationObserver(stripDecorativeArtwork);
       window.__wsxPlainBgObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
