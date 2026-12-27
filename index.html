@@ -29,7 +29,12 @@
       const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));
       if(!("DecompressionStream" in window))throw new Error("Браузер устарел: обновите его для загрузки сайта.");
       const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-      const html=await new Response(stream).text();
+      let html=await new Response(stream).text();
+      // Keep visible calendar copy in sync with the 10-day Moscow schedule.
+      html=html.replace(/14\\s+(дней|день|дня|окошек|окошка|призов)/gi,"10 $1");
+      html=html.replace(/10 января/gi,"6 января");
+      html=html.replace(/10\\.01\\.2027/g,"06.01.2027");
+      html=html.replace(/10\\/01\\/2027/g,"06/01/2027");
       if(!html.includes("<title>Weststar"))throw new Error("Файл сайта повреждён.");
       document.open();
       document.write(html);
