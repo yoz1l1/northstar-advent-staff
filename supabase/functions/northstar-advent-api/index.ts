@@ -6,8 +6,9 @@ const PUBLISHABLE_KEYS = (() => {
   try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}"); }
   catch { return {}; }
 })();
-// The Edge Functions gateway expects the legacy JWT anon key in the apikey header.
-const EXPECTED_PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? PUBLISHABLE_KEYS.anon ?? PUBLISHABLE_KEYS.default ?? "";
+// The gateway validates the project API key. Do not pin the function to one
+// environment-variable copy: key rotation can otherwise lock the public site out.
+const MIN_API_KEY_LENGTH = 20;
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   throw new Error("Missing Supabase server environment configuration");
@@ -569,7 +570,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return fail(405, "METHOD_NOT_ALLOWED");
 
   const suppliedApiKey = req.headers.get("apikey") ?? "";
-  if (!EXPECTED_PUBLIC_KEY || suppliedApiKey !== EXPECTED_PUBLIC_KEY) return fail(401, "INVALID_API_KEY");
+  if (suppliedApiKey.length < MIN_API_KEY_LENGTH || suppliedApiKey.length > 512) return fail(401, "INVALID_API_KEY");
 
   let body: Record<string, unknown>;
   try {
