@@ -271,7 +271,32 @@ async function createStaff(body: Record<string, unknown>, session: NonNullable<A
   }).select("id,nickname,department,created_at").single();
 
   if (error) {
-    if (error.code === "23505") return fail(409, "NICKNAME_ALREADY_EXISTS");
+    if (error.code === "23505") {
+      const { data: existing, error: lookupError } = await db.from("northstar_staff")
+        .select("id,is_active")
+        .eq("nickname_normalized", nickNorm)
+        .maybeSingle();
+      if (lookupError) return fail(500, "STAFF_LOOKUP_FAILED");
+      if (existing && !existing.is_active) {
+        const { data: restored, error: restoreError } = await db.from("northstar_staff")
+          .update({
+            nickname,
+            department,
+            key_salt: salt,
+            key_hash: hash,
+            key_iterations: ITERATIONS,
+            is_active: true,
+          })
+          .eq("id", existing.id)
+          .select("id,nickname,department,created_at")
+          .single();
+        if (restoreError) return fail(500, "STAFF_KEY_REISSUE_FAILED");
+        await db.from("northstar_sessions").delete().eq("staff_id", existing.id);
+        await audit("chief", null, "staff_code_reissued", { staff_id: existing.id, nickname });
+        return response({ ok: true, reissued: true, staff: restored, employee_key: key });
+      }
+      return fail(409, "NICKNAME_ALREADY_EXISTS");
+    }
     console.error("staff_create_failed", error.code);
     return fail(500, "STAFF_CREATE_FAILED");
   }
@@ -286,7 +311,7 @@ async function rotateEmployeeKey(body: Record<string, unknown>) {
   const salt = randomHex(16);
   const hash = await passwordHash(key, salt, ITERATIONS);
   const { data, error } = await db.from("northstar_staff")
-    .update({ key_salt: salt, key_hash: hash, key_iterations: ITERATIONS })
+    .update({ key_salt: salt, key_hash: hash, key_iterations: ITERATIONS, is_active: true })
     .eq("id", staffId)
     .select("id,nickname,department")
     .maybeSingle();
@@ -424,18 +449,30 @@ async function adminStaffList() {
   return response({ ok: true, staff: data ?? [] });
 }
 
-async function disableStaff(body: Record<string, unknown>) {
+async function deleteStaffCode(body: Record<string, unknown>) {
   const staffId = String(body.staff_id ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(staffId)) return fail(400, "INVALID_STAFF");
+
+  // Replacing the salt/hash destroys the old credential while retaining the
+  // staff profile and prize history for the chief's archive.
+  const replacementSalt = randomHex(16);
+  const unreachableKey = "REVOKED-" + randomHex(32);
+  const replacementHash = await passwordHash(unreachableKey, replacementSalt, ITERATIONS);
   const { data, error } = await db.from("northstar_staff")
-    .update({ is_active: false })
+    .update({
+      is_active: false,
+      key_salt: replacementSalt,
+      key_hash: replacementHash,
+      key_iterations: ITERATIONS,
+    })
     .eq("id", staffId)
-    .select("id,nickname")
+    .select("id,nickname,department,is_active")
     .maybeSingle();
   if (error || !data) return fail(404, "STAFF_NOT_FOUND");
+
   await db.from("northstar_sessions").delete().eq("staff_id", staffId);
-  await audit("chief", null, "staff_disabled", { staff_id: staffId });
-  return response({ ok: true, staff: data });
+  await audit("chief", null, "staff_code_deleted", { staff_id: staffId, nickname: data.nickname });
+  return response({ ok: true, code_deleted: true, staff: data });
 }
 
 async function updatePrize(body: Record<string, unknown>) {
@@ -499,7 +536,7 @@ Deno.serve(async (req: Request) => {
     if (action === "staff-list") return await adminStaffList();
     if (action === "archive") return await adminArchive();
     if (action === "update-prize") return await updatePrize(body);
-    if (action === "disable-staff") return await disableStaff(body);
+    if (action === "delete-staff-code" || action === "disable-staff") return await deleteStaffCode(body);
     if (action === "reset-employee-key") return await rotateEmployeeKey(body);
     if (action === "rotate-chief-key") return await rotateChiefKey();
 
