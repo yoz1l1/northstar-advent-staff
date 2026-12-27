@@ -3,9 +3,7 @@
   const API_HISTORY_EVENT = "weststar:my-prizes";
   const originalFetch = window.fetch.bind(window);
   let latestPrizes = [];
-  let panel, historyButton, musicButton;
-  const rhythmTitle = "Новогодний ритм · колокольчики";
-  let audio = null, trackIndex = 0, musicOn = false;
+  let panel, historyButton;
 
   window.fetch = async (...args) => {
     const response = await originalFetch(...args);
@@ -77,53 +75,58 @@
     const style = el("style", { id: "wsx-winter-style" });
     style.textContent = `
       html,body{min-height:100%;background:#101827!important;background-image:none!important}
-      body{min-height:100vh;isolation:isolate}
+      body{min-height:100vh;isolation:isolate;position:relative}
       body:before,body:after{display:none!important;content:none!important;background:none!important}
       *{background-image:none!important}
+      #wsx-atmosphere{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20;contain:strict}
+      #wsx-atmosphere:before{content:"";position:absolute;inset:-15%;background:
+        radial-gradient(ellipse at 18% 22%,rgba(139,190,255,.13),transparent 42%),
+        radial-gradient(ellipse at 82% 68%,rgba(155,190,255,.10),transparent 44%),
+        radial-gradient(ellipse at 52% 105%,rgba(225,237,255,.08),transparent 38%);
+        animation:wsx-glow 12s ease-in-out infinite alternate}
+      .wsx-flake{position:absolute;top:-12px;left:var(--x);width:var(--size);height:var(--size);
+        border-radius:50%;background:rgba(245,250,255,var(--alpha));box-shadow:0 0 7px rgba(205,228,255,.65);
+        opacity:0;animation:wsx-fall var(--duration) linear var(--delay) infinite}
+      @keyframes wsx-fall{0%{transform:translate3d(0,-3vh,0);opacity:0}
+        8%{opacity:var(--alpha)}90%{opacity:var(--alpha)}100%{transform:translate3d(var(--drift),108vh,0);opacity:0}}
+      @keyframes wsx-glow{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
+      @media(prefers-reduced-motion:reduce){.wsx-flake,#wsx-atmosphere:before{animation:none!important}.wsx-flake{display:none}}
     `;
     document.head.append(style);
 
-    // Remove only oversized decorative artwork (such as the old village illustration),
-    // while leaving small interface icons untouched.
-    const stripDecorativeArtwork = () => {
-      document.querySelectorAll("svg,canvas,[style]").forEach(node => {
-        if (node.closest("#wsx-controls,#wsx-history-panel")) return;
-        const rect = node.getBoundingClientRect();
-        const large = rect.width > Math.max(320, innerWidth * 0.45) &&
-                      rect.height > Math.max(180, innerHeight * 0.30);
-        const positioned = ["fixed","absolute"].includes(getComputedStyle(node).position);
-        if (large && (node.tagName.toLowerCase() === "svg" || positioned)) {
-          node.style.setProperty("display","none","important");
-        }
-      });
-    };
-    stripDecorativeArtwork();
-    const removeSnowOverlay = () => {
+    // Keep the page's background plain and remove leftover snow layers from older versions.
+    const removeOldSnow = () => {
       document.querySelectorAll(
         '[id*="snow" i],[class*="snow" i],[id*="flake" i],[class*="flake" i],[id*="falling" i],[class*="falling" i]'
       ).forEach(node => {
-        if (!node.closest("#wsx-controls,#wsx-history-panel")) node.remove();
+        if (node.id !== "wsx-atmosphere" && !node.closest("#wsx-controls,#wsx-history-panel")) node.remove();
       });
       document.querySelectorAll("canvas").forEach(node => {
         const rect=node.getBoundingClientRect();
-        const style=getComputedStyle(node);
-        if (rect.width >= innerWidth*0.7 && rect.height >= innerHeight*0.5 &&
-            ["fixed","absolute"].includes(style.position)) node.remove();
-      });
-      document.querySelectorAll("body,body *").forEach(node => {
-        if (node.closest("#wsx-controls,#wsx-history-panel")) return;
-        node.style.removeProperty("text-shadow");
+        const cs=getComputedStyle(node);
+        if(rect.width>=innerWidth*.7 && rect.height>=innerHeight*.5 &&
+           ["fixed","absolute"].includes(cs.position)) node.remove();
       });
     };
-    removeSnowOverlay();
-    if (!window.__wsxSnowCleanupObserver && document.body) {
-      window.__wsxSnowCleanupObserver = new MutationObserver(removeSnowOverlay);
-      window.__wsxSnowCleanupObserver.observe(document.body,{childList:true,subtree:true});
+    removeOldSnow();
+    if (!window.__wsxOldSnowObserver && document.body) {
+      window.__wsxOldSnowObserver = new MutationObserver(removeOldSnow);
+      window.__wsxOldSnowObserver.observe(document.body,{childList:true,subtree:true});
     }
 
-    if (!window.__wsxPlainBgObserver && document.body) {
-      window.__wsxPlainBgObserver = new MutationObserver(stripDecorativeArtwork);
-      window.__wsxPlainBgObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
+    if (!document.getElementById("wsx-atmosphere")) {
+      const atmosphere=el("div",{id:"wsx-atmosphere","aria-hidden":"true"});
+      for(let i=0;i<58;i++){
+        const flake=el("i",{class:"wsx-flake"});
+        flake.style.setProperty("--x",(Math.random()*100)+"%");
+        flake.style.setProperty("--size",(1.5+Math.random()*3.2)+"px");
+        flake.style.setProperty("--alpha",(0.32+Math.random()*.48).toFixed(2));
+        flake.style.setProperty("--duration",(9+Math.random()*15)+"s");
+        flake.style.setProperty("--delay",(-Math.random()*24)+"s");
+        flake.style.setProperty("--drift",(-55+Math.random()*110)+"px");
+        atmosphere.append(flake);
+      }
+      document.body.append(atmosphere);
     }
   }
 
@@ -154,81 +157,10 @@
     historyButton = el("button", { id: "wsx-history-button", type: "button" }, "🎁 Мои призы");
     historyButton.hidden = true;
     historyButton.addEventListener("click", () => { renderHistory(); panel.hidden = !panel.hidden; });
-    musicButton = el("button", { id: "wsx-music-button", type: "button", "aria-pressed": "false" }, "♫ Включить ритм");
-    musicButton.addEventListener("click", toggleMusic);
-    controls.append(historyButton, musicButton);
+    controls.append(historyButton);
     panel = el("aside", { id: "wsx-history-panel", "aria-label": "Мои призы" });
     panel.hidden = true;
     document.body.append(controls, panel);
-  }
-
-  let audioContext = null, rhythmTimer = null, rhythmStep = 0;
-  function tone(freq, start, duration, volume, type="sine", endFreq=null) {
-    const osc=audioContext.createOscillator(), gain=audioContext.createGain();
-    osc.type=type;
-    osc.frequency.setValueAtTime(freq,start);
-    if(endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq,start+duration);
-    gain.gain.setValueAtTime(Math.max(0.0001,volume),start);
-    gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
-    osc.connect(gain); gain.connect(audioContext.destination);
-    osc.start(start); osc.stop(start+duration+0.01);
-  }
-  function noiseHit(start,duration,volume,filterFreq) {
-    const size=Math.ceil(audioContext.sampleRate*duration);
-    const buffer=audioContext.createBuffer(1,size,audioContext.sampleRate);
-    const data=buffer.getChannelData(0);
-    for(let i=0;i<size;i++) data[i]=(Math.random()*2-1)*(1-i/size);
-    const src=audioContext.createBufferSource(), filter=audioContext.createBiquadFilter(), gain=audioContext.createGain();
-    src.buffer=buffer; filter.type="highpass"; filter.frequency.value=filterFreq;
-    gain.gain.setValueAtTime(volume,start); gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
-    src.connect(filter); filter.connect(gain); gain.connect(audioContext.destination);
-    src.start(start); src.stop(start+duration);
-  }
-  function playRhythmStep() {
-    if(!audioContext || !musicOn) return;
-    const t=audioContext.currentTime, step=rhythmStep%16;
-    // Bright 120 BPM holiday groove: kick, clap/snare, closed hi-hat and sleigh-bell accents.
-    if(step===0||step===8) tone(115,t,.18,.42,"sine",48);
-    if(step===4||step===12) { noiseHit(t,.12,.19,650); tone(185,t,.09,.10,"triangle"); }
-    if(step%4===0) noiseHit(t,.035,.075,7200);
-    if(step%2===0) {
-      tone(2637,t,.19,.075,"sine");
-      tone(3136,t+.012,.17,.055,"sine");
-      tone(3951,t+.025,.15,.035,"sine");
-    }
-    if(step===6||step===14) tone(1760,t,.11,.045,"triangle");
-    rhythmStep++;
-  }
-  function startRhythm() {
-    const AudioCtx=window.AudioContext||window.webkitAudioContext;
-    if(!AudioCtx) { musicButton.textContent="Звук не поддерживается"; return; }
-    if(!audioContext) audioContext=new AudioCtx();
-    audioContext.resume().then(()=>{
-      if(!musicOn) return;
-      rhythmStep=0;
-      playRhythmStep();
-      if(rhythmTimer) clearInterval(rhythmTimer);
-      rhythmTimer=window.setInterval(playRhythmStep,125);
-      if(musicButton) musicButton.textContent="♫ Новогодний ритм · Выключить";
-    }).catch(()=>{ if(musicButton) musicButton.textContent="Не удалось включить звук"; });
-  }
-  function stopRhythm() {
-    if(rhythmTimer) clearInterval(rhythmTimer);
-    rhythmTimer=null;
-    if(audioContext) audioContext.suspend();
-    if(musicButton) musicButton.textContent="♫ Включить ритм";
-  }
-
-  function toggleMusic() {
-    if (musicOn) {
-      musicOn = false;
-      stopRhythm();
-      musicButton.setAttribute("aria-pressed", "false");
-      return;
-    }
-    musicOn = true;
-    startRhythm();
-    musicButton.setAttribute("aria-pressed", "true");
   }
 
   window.addEventListener(API_HISTORY_EVENT, () => {
