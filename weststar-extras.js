@@ -81,8 +81,8 @@
     if (!document.head || document.getElementById("wsx-winter-style")) return;
     const style = el("style", { id: "wsx-winter-style" });
     style.textContent = `
-      html,body{background:#07182c!important}
-      body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(180deg,rgba(5,15,34,.16),rgba(5,15,34,.08) 55%,rgba(5,15,34,.32)),var(--wsx-winter-image);background-size:cover;background-position:center 58%;background-repeat:no-repeat}
+      html{background:#07182c!important}body{background:transparent!important}body>*{position:relative;z-index:1}
+      body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(180deg,rgba(5,15,34,.16),rgba(5,15,34,.08) 55%,rgba(5,15,34,.32)),var(--wsx-winter-image);background-size:cover;background-position:center 58%;background-repeat:no-repeat}
       [class*="village" i],[id*="village" i],[class*="chimney" i],[id*="chimney" i],[class*="house" i],[id*="house" i],[class*="cabin" i],[id*="cabin" i],[class*="town" i],[id*="town" i]{display:none!important}
       @media(max-width:700px){body:before{background-position:center center}}
     `;
