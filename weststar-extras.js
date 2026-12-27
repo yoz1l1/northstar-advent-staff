@@ -140,49 +140,60 @@
   }
 
   let audioContext = null, rhythmTimer = null, rhythmStep = 0;
+  function tone(freq, start, duration, volume, type="sine", endFreq=null) {
+    const osc=audioContext.createOscillator(), gain=audioContext.createGain();
+    osc.type=type;
+    osc.frequency.setValueAtTime(freq,start);
+    if(endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq,start+duration);
+    gain.gain.setValueAtTime(Math.max(0.0001,volume),start);
+    gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+    osc.connect(gain); gain.connect(audioContext.destination);
+    osc.start(start); osc.stop(start+duration+0.01);
+  }
+  function noiseHit(start,duration,volume,filterFreq) {
+    const size=Math.ceil(audioContext.sampleRate*duration);
+    const buffer=audioContext.createBuffer(1,size,audioContext.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<size;i++) data[i]=(Math.random()*2-1)*(1-i/size);
+    const src=audioContext.createBufferSource(), filter=audioContext.createBiquadFilter(), gain=audioContext.createGain();
+    src.buffer=buffer; filter.type="highpass"; filter.frequency.value=filterFreq;
+    gain.gain.setValueAtTime(volume,start); gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+    src.connect(filter); filter.connect(gain); gain.connect(audioContext.destination);
+    src.start(start); src.stop(start+duration);
+  }
   function playRhythmStep() {
-    if (!audioContext || !musicOn) return;
-    const t = audioContext.currentTime;
-    const step = rhythmStep % 8;
-    // Original synthesized festive percussion: soft kick, woodblock and bright sleigh-bell ticks.
-    if (step === 0 || step === 4) {
-      const kick = audioContext.createOscillator(), gain = audioContext.createGain();
-      kick.type = "sine"; kick.frequency.setValueAtTime(105,t); kick.frequency.exponentialRampToValueAtTime(48,t+0.12);
-      gain.gain.setValueAtTime(0.24,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.16);
-      kick.connect(gain); gain.connect(audioContext.destination); kick.start(t); kick.stop(t+0.17);
+    if(!audioContext || !musicOn) return;
+    const t=audioContext.currentTime, step=rhythmStep%16;
+    // Bright 120 BPM holiday groove: kick, clap/snare, closed hi-hat and sleigh-bell accents.
+    if(step===0||step===8) tone(115,t,.18,.42,"sine",48);
+    if(step===4||step===12) { noiseHit(t,.12,.19,650); tone(185,t,.09,.10,"triangle"); }
+    if(step%4===0) noiseHit(t,.035,.075,7200);
+    if(step%2===0) {
+      tone(2637,t,.19,.075,"sine");
+      tone(3136,t+.012,.17,.055,"sine");
+      tone(3951,t+.025,.15,.035,"sine");
     }
-    if (step === 2 || step === 6) {
-      const wood = audioContext.createOscillator(), gain = audioContext.createGain();
-      wood.type = "triangle"; wood.frequency.setValueAtTime(780,t);
-      gain.gain.setValueAtTime(0.075,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.045);
-      wood.connect(gain); gain.connect(audioContext.destination); wood.start(t); wood.stop(t+0.05);
-    }
-    if (step % 2 === 0 || step === 7) {
-      [2150,2780,3460].forEach((freq,i) => {
-        const bell=audioContext.createOscillator(), gain=audioContext.createGain();
-        bell.type="sine"; bell.frequency.value=freq*(step===7?1.08:1);
-        gain.gain.setValueAtTime(i===0?0.035:0.018,t);
-        gain.gain.exponentialRampToValueAtTime(0.001,t+0.22);
-        bell.connect(gain); gain.connect(audioContext.destination); bell.start(t); bell.stop(t+0.23);
-      });
-    }
+    if(step===6||step===14) tone(1760,t,.11,.045,"triangle");
     rhythmStep++;
   }
   function startRhythm() {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!audioContext) audioContext = new AudioCtx();
-    audioContext.resume();
-    rhythmStep=0;
-    playRhythmStep();
-    rhythmTimer=window.setInterval(playRhythmStep,250);
-    if (musicButton) musicButton.textContent = "♫ " + rhythmTitle + " · Выключить";
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx) { musicButton.textContent="Звук не поддерживается"; return; }
+    if(!audioContext) audioContext=new AudioCtx();
+    audioContext.resume().then(()=>{
+      if(!musicOn) return;
+      rhythmStep=0;
+      playRhythmStep();
+      if(rhythmTimer) clearInterval(rhythmTimer);
+      rhythmTimer=window.setInterval(playRhythmStep,125);
+      if(musicButton) musicButton.textContent="♫ Новогодний ритм · Выключить";
+    }).catch(()=>{ if(musicButton) musicButton.textContent="Не удалось включить звук"; });
   }
   function stopRhythm() {
-    if (rhythmTimer) window.clearInterval(rhythmTimer);
+    if(rhythmTimer) clearInterval(rhythmTimer);
     rhythmTimer=null;
-    if (audioContext) audioContext.suspend();
-    if (musicButton) musicButton.textContent = "♫ Включить ритм";
+    if(audioContext) audioContext.suspend();
+    if(musicButton) musicButton.textContent="♫ Включить ритм";
   }
 
   function toggleMusic() {
