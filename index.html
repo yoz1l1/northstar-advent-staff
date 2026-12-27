@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b29">
+  <meta name="description" content="Праздничный адвент-календарь команды больницы Northstar.">
+  <title>Northstar — зимние чудеса для команды</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --forest: #102b29;
+      --forest-deep: #0a1e1d;
+      --forest-soft: #1a3935;
+      --ink: #f7f0e2;
+      --muted: #b7c1b6;
+      --gold: #d7b87a;
+      --gold-bright: #f2d89e;
+      --red: #a9473e;
+      --red-light: #ca6b5b;
+      --jade: #729c86;
+      --line: rgba(235, 218, 180, .2);
+      --panel: rgba(14, 35, 33, .84);
+      --shadow: 0 24px 70px rgba(0, 0, 0, .34);
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'DM Sans', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--sans);
+      background: radial-gradient(ellipse at 50% -18%, #31534b 0%, transparent 48%),
+                  radial-gradient(ellipse at 100% 34%, rgba(147, 98, 65, .11), transparent 34%),
+                  linear-gradient(180deg, #173733 0%, var(--forest) 38%, #111b1b 100%);
+      overflow-x: hidden;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+    a { color: inherit; }
+    .ambient { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; background: radial-gradient(ellipse at 50% 7%, rgba(119,158,137,.12), transparent 34%); }
+    .ambient::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 10% 12%, rgba(223,196,139,.055), transparent 22%), radial-gradient(ellipse at 92% 26%, rgba(106,145,128,.07), transparent 26%); }
+    #snowfall { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .68; }
+    .page { position: relative; z-index: 1; }
+    .topbar { width: min(1240px, calc(100% - 48px)); margin: 0 auto; padding: 18px 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; min-width: max-content; }
+    .brand-mark { width: 43px; height: 43px; display: grid; place-items: center; color: var(--gold-bright); border: 1px solid rgba(232,207,151,.35); border-radius: 50%; background: rgba(9,29,27,.4); box-shadow: inset 0 0 18px rgba(218,190,126,.08); font-size: 22px; }
+    .brand-text b { display: block; font-size: 12px; letter-spacing: .22em; font-weight: 700; }
+    .brand-text small { display: block; color: rgba(239,231,211,.62); font-size: 9px; letter-spacing: .16em; margin-top: 4px; text-transform: uppercase; }
+    .nav { display: flex; align-items: center; gap: 5px; padding: 5px; border: 1px solid rgba(225,213,181,.13); border-radius: 999px; background: rgba(7,25,24,.24); backdrop-filter: blur(14px); }
+    .nav a, .nav button { color: rgba(247,240,226,.76); text-decoration: none; border: 0; background: transparent; padding: 10px 15px; border-radius: 999px; font-size: 11px; transition: background .28s, color .28s, transform .28s; }
+    .nav a:hover, .nav button:hover { color: var(--gold-bright); background: rgba(228,202,145,.1); transform: translateY(-1px) scale(1.015); }
+    .nav-actions { display: flex; align-items: center; gap: 9px; }
+    .icon-button { width: 41px; height: 41px; border-radius: 50%; border: 1px solid rgba(225,213,181,.2); background: rgba(8,27,25,.35); color: var(--gold-bright); display: grid; place-items: center; transition: .25s ease; }
+    .icon-button:hover { border-color: rgba(242,216,158,.65); background: rgba(242,216,158,.1); transform: translateY(-1px) scale(1.015); }
+    .btn { border: 1px solid transparent; border-radius: 999px; padding: 12px 19px; color: #201b12; background: linear-gradient(135deg, #ead7a9, #c8a96d); font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: .035em; box-shadow: 0 7px 22px rgba(190,151,82,.12); transition: transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s, filter .24s, background .24s; }
+    .btn:hover { transform: translateY(-1px) scale(1.015); filter: brightness(1.045); box-shadow: 0 10px 24px rgba(190,151,82,.17); }
+    .btn:active { transform: translateY(0) scale(.97); box-shadow: 0 4px 12px rgba(190,151,82,.12); }
+    .btn-red { color: #fff3e5; background: linear-gradient(135deg, #b95a4d, #873a35); box-shadow: 0 8px 22px rgba(130,53,47,.2); }
+    .btn-green { color: #f3ead7; background: linear-gradient(135deg, #527969, #365d50); box-shadow: 0 8px 22px rgba(30,75,60,.2); }
+    .btn-outline { color: var(--gold-bright); background: transparent; border-color: rgba(221,196,140,.34); box-shadow: none; }
+    .btn-soft { color: #f2e7d0; background: rgba(239,220,181,.1); border-color: rgba(239,220,181,.16); box-shadow: none; }
+    .btn-danger { color: #ffd8cf; background: rgba(158,57,51,.18); border-color: rgba(198,95,84,.34); box-shadow: none; }
+    .btn-sm { padding: 9px 13px; font-size: 10px; }
+    .btn-wide { width: 100%; }
+    .hero { width: min(1240px, calc(100% - 48px)); min-height: 590px; margin: 0 auto; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 60px 20px 0; }
+    .hero-copy { position: relative; z-index: 2; animation: riseIn .9s .08s both; }
+    .eyebrow { color: var(--gold); font-size: 9px; font-weight: 700; letter-spacing: .34em; text-transform: uppercase; }
+    .hero h1 { font-family: var(--serif); font-size: clamp(42px, 6.4vw, 78px); line-height: 1.04; font-weight: 600; letter-spacing: -.035em; margin: 13px 0 14px; text-shadow: 0 5px 34px rgba(0,0,0,.25); }
+    .hero h1 em { color: var(--gold-bright); font-style: normal; }
+    .hero-desc { max-width: 550px; margin: 0 auto; color: rgba(243,236,218,.7); font-size: 13px; line-height: 1.85; }
+    .hero-ornament { margin: 20px auto 0; display: flex; align-items: center; justify-content: center; gap: 11px; color: var(--gold); opacity: .85; }
+    .hero-ornament span { width: 44px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+    .hero-ornament span:last-child { transform: rotate(180deg); }
+    .village { position: absolute; left: 0; right: 0; bottom: -3px; width: 100%; height: auto; max-height: 430px; z-index: 1; overflow: visible; filter: drop-shadow(0 28px 25px rgba(0,0,0,.24)); }
+    .village .window { fill: #ffc96e; filter: url(#windowGlow); }
+    .village .snowcap { fill: #f5f0df; }
+    .village .tree { transform-box: fill-box; transform-origin: bottom center; animation: treeSway 5s ease-in-out infinite alternate; }
+    .village .tree:nth-of-type(2n) { animation-delay: -2s; }
+    .village .bulb { animation: bulbGlow 2.8s ease-in-out infinite alternate; }
+    .village .bulb:nth-child(2n) { animation-delay: -1.2s; }
+    .hero-ground { position: absolute; left: -5vw; right: -5vw; bottom: 0; height: 30px; background: linear-gradient(180deg, #eee5ce 0%, #cfc5ac 100%); border-radius: 50% 50% 0 0 / 40% 40% 0 0; box-shadow: 0 -7px 28px rgba(255,244,220,.08); z-index: 2; }
+    .hero-fade { height: 80px; background: linear-gradient(180deg, rgba(16,43,41,0), rgba(15,35,33,.88)); margin-top: -1px; position: relative; z-index: 2; }
+    .section { width: min(1100px, calc(100% - 48px)); margin: 0 auto; }
+    .auth-section { padding: 26px 0 90px; }
+    .auth-layout { display: grid; grid-template-columns: 1.08fr .92fr; gap: 24px; align-items: stretch; }
+    .story-panel { min-height: 365px; padding: 35px; position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(145deg, rgba(24,56,50,.78), rgba(11,30,29,.92)); box-shadow: var(--shadow); }
+    .story-panel::before { content: '✳'; position: absolute; right: 20px; top: -30px; color: rgba(230,205,151,.09); font-size: 210px; animation: slowSpin 32s linear infinite; }
+    .story-panel::after { content: ''; position: absolute; width: 260px; height: 260px; border-radius: 50%; right: -65px; bottom: -150px; background: radial-gradient(circle, rgba(219,180,112,.17), transparent 68%); }
+    .story-panel > * { position: relative; z-index: 1; }
+    .story-panel h2 { font: 600 clamp(28px,3vw,39px)/1.13 var(--serif); margin: 13px 0 15px; max-width: 440px; }
+    .story-panel p { color: rgba(242,235,216,.7); max-width: 460px; font-size: 12px; line-height: 1.9; margin: 0; }
+    .story-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 31px; }
+    .meta-chip { display: flex; align-items: center; gap: 9px; padding: 10px 13px; border: 1px solid rgba(222,198,146,.18); border-radius: 999px; background: rgba(6,23,22,.24); color: #dfd6bf; font-size: 10px; }
+    .meta-chip b { color: var(--gold-bright); font-size: 11px; }
+    .login-card { padding: 31px; border: 1px solid rgba(225,207,164,.22); border-radius: 20px; background: linear-gradient(145deg, rgba(20,47,43,.96), rgba(10,27,26,.96)); box-shadow: var(--shadow); }
+    .card-kicker { color: var(--gold); font-size: 9px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+    .login-card h2 { font: 600 27px/1.2 var(--serif); margin: 9px 0 8px; }
+    .muted { color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 22px 0; border: 1px solid rgba(224,205,161,.15); border-radius: 999px; background: rgba(5,20,19,.4); }
+    .role-switch button { border: 0; border-radius: 999px; padding: 11px; background: transparent; color: #aeb8a9; font-size: 10px; font-weight: 700; transition: .25s; }
+    .role-switch button.active { color: #201c13; background: linear-gradient(135deg, #ead8ac, #c7a86c); box-shadow: 0 4px 15px rgba(203,167,102,.14); }
+    .role-switch button:hover:not(.active) { color: var(--gold-bright); background: rgba(228,202,145,.08); transform: scale(1.015); }
+    .field { margin: 0 0 15px; }
+    .field label { display: block; margin-bottom: 8px; color: #dfd6c1; font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .field input, .field textarea { width: 100%; border: 1px solid rgba(225,207,164,.18); border-radius: 11px; padding: 13px 14px; background: rgba(4,17,16,.47); color: #f8f0dd; outline: none; transition: border-color .25s, box-shadow .25s, background .25s; font-size: 12px; }
+    .field input:focus, .field textarea:focus { border-color: rgba(232,203,142,.64); background: rgba(4,17,16,.72); box-shadow: 0 0 0 3px rgba(226,193,128,.09); }
+    .field input::placeholder, .field textarea::placeholder { color: rgba(196,198,177,.42); }
+    .field textarea { resize: vertical; min-height: 76px; line-height: 1.6; }
+    .error { display: none; color: #ffd2c9; border: 1px solid rgba(211,106,92,.3); border-radius: 10px; background: rgba(125,43,39,.2); padding: 10px 12px; margin: 0 0 14px; font-size: 11px; line-height: 1.5; }
+    .error.show { display: block; animation: nudge .28s ease both; }
+    .view { display: none; }
+    .view.active { display: block; animation: riseIn .45s cubic-bezier(.2,.7,.25,1) both; }
+    .dashboard { padding: 8px 0 90px; }
+    .dash-head { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin: 16px 0 26px; }
+    .dash-head h2 { font: 600 clamp(29px,4vw,42px)/1.1 var(--serif); margin: 0 0 7px; }
+    .dash-head p { color: var(--muted); font-size: 11px; margin: 0; line-height: 1.7; }
+    .user-chip { display: flex; align-items: center; gap: 10px; padding: 8px 13px 8px 8px; border: 1px solid rgba(230,211,167,.18); border-radius: 999px; background: rgba(8,25,24,.46); }
+    .avatar { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; color: #1c2118; background: linear-gradient(135deg, #ead7a8, #b99158); font-weight: 700; font-size: 13px; }
+    .user-chip b { display: block; font-size: 11px; }
+    .user-chip small { display: block; color: var(--muted); font-size: 9px; margin-top: 2px; }
+    .dashboard-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin-bottom: 22px; }
+    .stat { border: 1px solid rgba(226,207,164,.16); border-radius: 15px; padding: 17px 19px; background: linear-gradient(145deg, rgba(27,58,51,.74), rgba(11,29,28,.8)); }
+    .stat small { color: var(--muted); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .stat strong { display: block; font: 600 25px var(--serif); color: var(--gold-bright); margin-top: 5px; }
+    .progress-card { border: 1px solid rgba(226,207,164,.16); border-radius: 15px; padding: 17px 19px; margin-bottom: 28px; background: rgba(7,24,23,.32); }
+    .progress-head { display: flex; justify-content: space-between; gap: 12px; color: #e8dfca; font-size: 10px; margin-bottom: 11px; }
+    .progress-track { height: 6px; border-radius: 20px; background: rgba(229,219,192,.1); overflow: hidden; }
+    .progress-fill { width: 0; height: 100%; border-radius: 20px; background: linear-gradient(90deg, #7d9d80, #e0c58f); transition: width 1s cubic-bezier(.2,.7,.25,1); box-shadow: 0 0 15px rgba(229,197,137,.32); }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin: 0 0 15px; }
+    .section-heading h3 { font: 600 24px var(--serif); margin: 0; }
+    .section-heading p { color: var(--muted); margin: 0; font-size: 10px; }
+    .calendar-frame { border: 1px solid rgba(224,202,154,.25); border-radius: 20px; padding: 22px; background: linear-gradient(145deg, rgba(22,48,44,.82), rgba(8,23,22,.88)); box-shadow: var(--shadow); position: relative; overflow: hidden; }
+    .calendar-frame::before { content: ''; position: absolute; inset: 9px; border: 1px solid rgba(218,190,133,.1); border-radius: 14px; pointer-events: none; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 12px; position: relative; }
+    .day { min-height: 133px; position: relative; isolation: isolate; overflow: hidden; padding: 13px 12px 11px; border-radius: 13px; border: 1px solid rgba(229,211,169,.2); color: #f5eddb; text-align: left; background: linear-gradient(150deg, rgba(54,81,69,.82), rgba(22,49,42,.96)); box-shadow: inset 0 1px rgba(255,255,255,.05), 0 9px 18px rgba(0,0,0,.12); transition: transform .32s cubic-bezier(.2,.8,.2,1), border-color .32s, box-shadow .32s, filter .32s; animation: tileIn .55s both; animation-delay: calc(var(--i, 0) * 45ms); }
+    .day::before { content: ''; position: absolute; z-index: -1; width: 100px; height: 100px; right: -44px; top: -48px; border-radius: 50%; background: radial-gradient(circle, rgba(232,199,129,.2), transparent 70%); transition: transform .4s; }
+    .day:hover::before { transform: scale(1.7); }
+    .day.available { cursor: pointer; border-color: rgba(222,194,132,.48); background: linear-gradient(150deg, rgba(77,98,72,.94), rgba(28,57,47,.98)); }
+    .day.available:hover { transform: translateY(-2px) scale(1.015); border-color: rgba(247,220,164,.85); box-shadow: 0 14px 28px rgba(0,0,0,.22), 0 0 20px rgba(219,184,111,.09); }
+    .day:active { transform: translateY(-1px) scale(.98); }
+    .day.claimed { cursor: pointer; border-color: rgba(226,190,123,.58); background: linear-gradient(150deg, rgba(107,73,53,.86), rgba(56,43,34,.97)); }
+    .day.locked { opacity: .56; cursor: not-allowed; filter: saturate(.55); }
+    .day-top { display: flex; align-items: center; justify-content: space-between; color: rgba(242,231,207,.7); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .day-icon { font-size: 14px; color: var(--gold-bright); }
+    .day-number { display: block; font: 600 29px var(--serif); line-height: 1; margin: 16px 0 10px; color: #f3e7cb; }
+    .day-bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: rgba(235,224,201,.68); font-size: 9px; }
+    .day-bottom b { font-size: 13px; color: var(--gold-bright); }
+    .day.claimed .day-number { color: #f5d69c; }
+    .dashboard-note { margin: 15px 3px 0; text-align: center; color: rgba(217,215,193,.54); font-size: 9px; line-height: 1.7; }
+    .admin-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 20px 0; padding: 5px; width: fit-content; border: 1px solid rgba(226,207,164,.15); border-radius: 999px; background: rgba(6,22,21,.4); }
+    .admin-tabs button { border: 0; border-radius: 999px; padding: 10px 15px; color: #b4bda9; background: transparent; font-size: 10px; font-weight: 700; transition: .25s; }
+    .admin-tabs button.active { color: #231f15; background: linear-gradient(135deg, #ead7a8, #bd9a61); }
+    .admin-tabs button:hover:not(.active) { color: var(--gold-bright); background: rgba(228,202,145,.08); transform: scale(1.015); }
+    .admin-panel { display: none; }
+    .admin-panel.active { display: block; animation: riseIn .38s both; }
+    .panel-card { padding: 22px; border: 1px solid rgba(226,207,164,.18); border-radius: 17px; background: linear-gradient(145deg, rgba(24,53,48,.84), rgba(9,27,26,.92)); box-shadow: 0 12px 35px rgba(0,0,0,.15); }
+    .panel-card h3 { font: 600 21px var(--serif); margin: 0 0 7px; }
+    .panel-card > p { color: var(--muted); font-size: 10px; line-height: 1.7; margin: 0 0 18px; }
+    .inline-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 11px; align-items: end; }
+    .staff-list { display: grid; gap: 9px; margin-top: 20px; }
+    .staff-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 14px; border: 1px solid rgba(224,205,161,.13); border-radius: 12px; background: rgba(3,17,16,.25); }
+    .staff-meta strong { display: block; font-size: 11px; }
+    .staff-meta small { display: block; color: var(--muted); font-size: 9px; margin-top: 4px; }
+    .staff-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: end; }
+    .status { display: inline-flex; align-items: center; gap: 6px; color: #bdd9c2; font-size: 9px; margin-right: 5px; }
+    .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #82b78c; box-shadow: 0 0 9px rgba(130,183,140,.6); }
+    .status.off { color: #d4a9a0; }
+    .status.off::before { background: #b76b61; box-shadow: none; }
+    .new-key { margin-top: 15px; padding: 15px; border: 1px solid rgba(229,199,136,.3); border-radius: 12px; background: rgba(182,140,75,.09); animation: riseIn .35s both; }
+    .new-key b { display: block; color: var(--gold-bright); font-size: 10px; margin-bottom: 8px; }
+    .new-key code { display: block; color: #fff3d4; font: 600 14px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; margin-bottom: 11px; }
+    .prize-editor { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .prize-edit { padding: 14px; border: 1px solid rgba(224,205,161,.14); border-radius: 12px; background: rgba(3,17,16,.23); }
+    .prize-edit label { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--gold); font-size: 9px; letter-spacing: .1em; margin-bottom: 9px; }
+    .prize-edit label b { color: #e9dfc8; font-size: 10px; letter-spacing: 0; }
+    .prize-edit textarea { min-height: 80px; width: 100%; resize: vertical; border: 1px solid rgba(225,207,164,.16); border-radius: 9px; padding: 10px; color: var(--ink); background: rgba(3,16,15,.45); font-size: 10px; line-height: 1.65; }
+    .panel-actions { display: flex; justify-content: flex-end; margin-top: 15px; }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid rgba(224,205,161,.14); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; text-align: left; }
+    th, td { padding: 12px 13px; border-bottom: 1px solid rgba(224,205,161,.1); font-size: 9px; vertical-align: top; }
+    th { color: var(--gold); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; background: rgba(3,17,16,.3); }
+    td { color: #e6deca; }
+    td code { color: #f2dba9; font-size: 9px; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .empty { color: var(--muted); text-align: center; padding: 24px; border: 1px dashed rgba(224,205,161,.19); border-radius: 12px; font-size: 10px; line-height: 1.8; }
+    .foot { width: min(1100px, calc(100% - 48px)); margin: 0 auto; padding: 27px 0 34px; display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 1px solid rgba(225,207,164,.13); color: rgba(224,216,195,.45); font-size: 9px; }
+    .foot-mark { color: var(--gold); letter-spacing: .18em; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 50; align-items: center; justify-content: center; padding: 20px; background: rgba(3,13,12,.76); backdrop-filter: blur(10px); }
+    .modal-backdrop.show { display: flex; animation: fadeIn .25s both; }
+    .prize-modal { width: min(480px, 100%); position: relative; overflow: hidden; padding: 34px 30px 29px; text-align: center; border: 1px solid rgba(239,211,153,.42); border-radius: 22px; background: radial-gradient(ellipse at 50% 0%, rgba(185,143,80,.2), transparent 54%), linear-gradient(145deg, #1d4239, #102723 75%); box-shadow: 0 35px 100px rgba(0,0,0,.48); animation: prizeIn .65s cubic-bezier(.16,.85,.25,1) both; }
+    .prize-modal::before { content: ''; position: absolute; inset: 9px; border: 1px solid rgba(228,199,138,.15); border-radius: 15px; pointer-events: none; }
+    .prize-star { font-size: 39px; color: var(--gold-bright); text-shadow: 0 0 30px rgba(234,197,126,.38); animation: starPulse 2.5s ease-in-out infinite; }
+    .prize-modal h2 { font: 600 32px var(--serif); margin: 8px 0 12px; }
+    .prize-copy { color: #e5ddc9; font-size: 12px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .prize-code { position: relative; margin: 20px 0; padding: 14px; border: 1px dashed rgba(231,202,146,.42); border-radius: 11px; color: var(--gold-bright); background: rgba(4,18,17,.4); font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; overflow-wrap: anywhere; }
+    .modal-actions { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; position: relative; }
+    .modal-close { position: absolute; top: 15px; right: 15px; width: 30px; height: 30px; border: 1px solid rgba(233,214,177,.2); border-radius: 50%; background: rgba(255,255,255,.04); color: #e9dec6; font-size: 15px; transition: transform .2s, background .2s; }
+    .modal-close:hover { transform: rotate(45deg) scale(1.015); background: rgba(255,255,255,.1); }
+    .confetti { position: fixed; z-index: 55; top: -18px; width: 7px; height: 11px; border-radius: 2px; pointer-events: none; animation: confettiFall 3.2s cubic-bezier(.15,.55,.45,.95) forwards; }
+    .toast { position: fixed; z-index: 80; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; max-width: min(460px, calc(100% - 30px)); padding: 12px 17px; border: 1px solid rgba(235,211,157,.25); border-radius: 999px; background: rgba(9,27,25,.95); color: #eee5d0; box-shadow: 0 12px 35px rgba(0,0,0,.3); font-size: 10px; text-align: center; transition: opacity .3s, transform .3s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .hidden { display: none !important; }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(17px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes tileIn { from { opacity: 0; transform: translateY(15px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes prizeIn { 0% { opacity: 0; transform: translateY(30px) scale(.9); } 65% { opacity: 1; transform: translateY(-4px) scale(1.015); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes confettiFall { 0% { transform: translate3d(0,0,0) rotate(0); opacity: 1; } 100% { transform: translate3d(var(--drift),110vh,0) rotate(660deg); opacity: 0; } }
+    @keyframes treeSway { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+    @keyframes bulbGlow { from { opacity: .62; filter: brightness(.9); } to { opacity: 1; filter: brightness(1.25); } }
+    @keyframes slowSpin { to { transform: rotate(372deg); } }
+    @keyframes starPulse { 0%,100% { transform: scale(1); opacity: .8; } 50% { transform: scale(1.12); opacity: 1; } }
+    @keyframes nudge { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+    @media (max-width: 900px) {
+      .hero { min-height: 500px; padding-top: 53px; }
+      .village { max-height: 310px; }
+      .auth-layout { grid-template-columns: 1fr; }
+      .story-panel { min-height: 250px; }
+      .calendar-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+      .day { min-height: 128px; }
+    }
+    @media (max-width: 620px) {
+      .topbar, .hero, .section, .foot { width: min(100% - 28px, 1100px); }
+      .topbar { padding: 13px 0; }
+      .nav { display: none; }
+      .brand-mark { width: 38px; height: 38px; }
+      .brand-text b { font-size: 10px; }
+      .hero { min-height: 390px; padding: 50px 5px 0; }
+      .hero h1 { font-size: clamp(41px, 12vw, 62px); }
+      .hero-desc { max-width: 360px; font-size: 11px; }
+      .village { width: 120%; max-width: none; left: -10%; max-height: 235px; }
+      .hero-fade { height: 52px; }
+      .auth-section { padding: 12px 0 60px; }
+      .story-panel, .login-card { padding: 23px; }
+      .story-panel { min-height: 260px; }
+      .dash-head { align-items: flex-start; flex-direction: column; }
+      .dashboard-tools { justify-content: flex-start; }
+      .stats { gap: 8px; }
+      .stat { padding: 13px 12px; }
+      .stat strong { font-size: 22px; }
+      .calendar-frame { padding: 13px; }
+      .calendar-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+      .day { min-height: 118px; }
+      .inline-form { grid-template-columns: 1fr; }
+      .prize-editor { grid-template-columns: 1fr; }
+      .staff-row { align-items: flex-start; flex-direction: column; }
+      .staff-actions { justify-content: flex-start; }
+      .admin-tabs { width: 100%; border-radius: 14px; }
+      .admin-tabs button { flex: 1; padding: 10px 7px; font-size: 9px; }
+      .foot { align-items: flex-start; flex-direction: column; }
+      .prize-modal { padding: 30px 22px 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <canvas id="snowfall" aria-hidden="true"></canvas>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Northstar — на главную">
+        <span class="brand-mark">✳</span>
+        <span class="brand-text"><b>NORTHSTAR</b><small>winter moments · 2026/27</small></span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#top">Главная</a>
+        <a href="#advent-entry">Адвент</a>
+        <a href="#how-it-works">Как участвовать</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-button" id="sound-toggle" type="button" aria-label="Выключить звуки" title="Звуки включены">♫</button>
+        <button class="btn btn-outline btn-sm hidden" id="logout-top" type="button">Выйти</button>
+      </div>
+    </header>
+
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <div class="eyebrow">A little winter magic for our team</div>
+        <h1>Время маленьких<br><em>чудес</em></h1>
+        <p class="hero-desc">Праздничный календарь для тех, кто каждый день дарит заботу другим. Пусть в эти зимние дни немного волшебства будет и для вас.</p>
+        <div class="hero-ornament"><span></span> ✦ ✧ ✦ <span></span></div>
+      </div>
+      <svg class="village" viewBox="0 0 1440 540" role="img" aria-label="Тёплая зимняя деревушка с деревянными домиками, елями и светящимися окнами" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="villageSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#173b39"/><stop offset=".62" stop-color="#24443d"/><stop offset="1" stop-color="#314b40"/></linearGradient>
+          <linearGradient id="pineDeep" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#416e5c"/><stop offset=".48" stop-color="#244b40"/><stop offset="1" stop-color="#142f2b"/></linearGradient>
+          <linearGradient id="pineLight" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#789685"/><stop offset=".55" stop-color="#456b59"/><stop offset="1" stop-color="#29483e"/></linearGradient>
+          <linearGradient id="snowRoof" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf5"/><stop offset=".55" stop-color="#e8e5d8"/><stop offset="1" stop-color="#c6cbbb"/></linearGradient>
+          <linearGradient id="cabinWall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c98d5d"/><stop offset=".48" stop-color="#a56d49"/><stop offset="1" stop-color="#704b37"/></linearGradient>
+          <linearGradient id="cabinWallGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d5a576"/><stop offset="1" stop-color="#946043"/></linearGradient>
+          <linearGradient id="roofRed" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b75f50"/><stop offset="1" stop-color="#71382f"/></linearGradient>
+          <linearGradient id="roofGreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#526d58"/><stop offset="1" stop-color="#293f36"/></linearGradient>
+          <linearGradient id="windowLight" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe9a8"/><stop offset="1" stop-color="#e99b45"/></linearGradient>
+          <radialGradient id="windowHalo"><stop stop-color="#f7c66e" stop-opacity=".42"/><stop offset="1" stop-color="#f7c66e" stop-opacity="0"/></radialGradient>
+          <filter id="warmGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="houseShadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="13"/></filter>
+          <filter id="softSnow"><feGaussianBlur stdDeviation="2.5"/></filter>
+          <g id="firTree">
+            <path d="M-8 66H8L10 112H-10Z" fill="#74523a"/>
+            <path d="M0 -164 C-13 -149 -23 -131 -35 -111 C-22 -115 -10 -110 0 -101 C10 -110 22 -115 35 -111 C23 -131 13 -149 0 -164Z" fill="#527b65" stroke="#1c4035" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M0 -125 C-18 -105 -32 -82 -48 -57 C-30 -63 -14 -58 0 -46 C14 -58 30 -63 48 -57 C32 -82 18 -105 0 -125Z" fill="#416d58" stroke="#1c4035" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M0 -86 C-23 -62 -43 -35 -64 -5 C-41 -12 -19 -7 0 8 C19 -7 41 -12 64 -5 C43 -35 23 -62 0 -86Z" fill="#365f4d" stroke="#183b32" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M0 -45 C-29 -17 -53 13 -80 48 C-51 39 -24 46 0 63 C24 46 51 39 80 48 C53 13 29 -17 0 -45Z" fill="#2e5546" stroke="#17372f" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M0 -3 C-35 30 -65 63 -98 101 C-62 89 -30 96 0 116 C30 96 62 89 98 101 C65 63 35 30 0 -3Z" fill="url(#pineDeep)" stroke="#17352e" stroke-width="3" stroke-linejoin="round"/>
+            <g fill="none" stroke="#a8b8a4" stroke-linecap="round" opacity=".58">
+              <path d="M-32 -111Q-13 -115 0 -101Q13 -115 32 -111" stroke-width="4"/>
+              <path d="M-44 -57Q-18 -64 0 -46Q18 -64 44 -57" stroke-width="4.5"/>
+              <path d="M-58 -5Q-25 -14 0 8Q25 -14 58 -5" stroke-width="5"/>
+              <path d="M-73 48Q-31 38 0 63Q31 38 73 48" stroke-width="5.5"/>
+              <path d="M-89 101Q-38 87 0 116Q38 87 89 101" stroke-width="6"/>
+            </g>
+            <g fill="none" stroke="#f2f0e5" stroke-linecap="round" opacity=".95">
+              <path d="M-29 -111Q-12 -115 0 -101Q12 -115 29 -111" stroke-width="4.5"/>
+              <path d="M-42 -57Q-17 -64 0 -46Q17 -64 42 -57" stroke-width="5"/>
+              <path d="M-55 -5Q-23 -13 0 8Q23 -13 55 -5" stroke-width="5.5"/>
+              <path d="M-69 48Q-29 38 0 63Q29 38 69 48" stroke-width="6"/>
+              <path d="M-84 101Q-35 88 0 116Q35 88 84 101" stroke-width="6.5"/>
+            </g>
+            <g fill="#d5b875"><circle cx="-23" cy="-20" r="3"/><circle cx="29" cy="32" r="3.5"/><circle cx="-48" cy="69" r="3"/></g>
+          </g>
+          <g id="windowPane">
+            <rect width="50" height="62" rx="4" fill="#624331" stroke="#e7c894" stroke-width="5"/>
+            <rect x="6" y="6" width="38" height="50" rx="2" fill="url(#windowLight)" filter="url(#warmGlow)"/>
+            <path d="M25 7V55M7 31H43" stroke="#9a633b" stroke-width="4" opacity=".9"/>
+            <path d="M9 10 20 10M30 10 41 10" stroke="#fff0c8" stroke-width="2" opacity=".65"/>
+          </g>
+        </defs>
+
+        <!-- deep winter sky and quiet distant hills -->
+        <path d="M0 0H1440V540H0Z" fill="url(#villageSky)"/>
+        <path d="M0 360 130 282 247 332 380 256 506 328 672 250 811 326 967 272 1110 333 1260 260 1440 344V540H0Z" fill="#1a3731" opacity=".58"/>
+        <path d="M0 393 180 336 327 372 510 313 673 379 844 325 1018 378 1206 314 1440 376V540H0Z" fill="#2a473c" opacity=".7"/>
+
+        <!-- far forest silhouettes -->
+        <g fill="#17352f" opacity=".76">
+          <path d="M-30 440 50 235 132 440ZM95 442 185 190 278 442ZM250 438 324 260 398 438ZM1040 440 1122 210 1208 440ZM1190 442 1285 185 1380 442ZM1340 440 1402 260 1470 440Z"/>
+        </g>
+
+        <!-- distant snow sparkle / hanging warm lights -->
+        <g fill="#e6c994" opacity=".75">
+          <circle cx="112" cy="104" r="2.2"/><circle cx="255" cy="145" r="1.7"/><circle cx="505" cy="94" r="2"/>
+          <circle cx="731" cy="130" r="1.8"/><circle cx="940" cy="90" r="2.2"/><circle cx="1192" cy="142" r="1.8"/>
+          <circle cx="1360" cy="96" r="2"/>
+        </g>
+
+        <!-- firs behind the cabins -->
+        <g opacity=".95">
+          <use href="#firTree" transform="translate(128 320) scale(1.22)"/>
+          <use href="#firTree" transform="translate(292 360) scale(.8)" opacity=".85"/>
+          <use href="#firTree" transform="translate(470 361) scale(.76)" opacity=".8"/>
+          <use href="#firTree" transform="translate(1004 350) scale(.82)" opacity=".85"/>
+          <use href="#firTree" transform="translate(1272 325) scale(1.16)"/>
+          <use href="#firTree" transform="translate(1394 363) scale(.74)" opacity=".8"/>
+        </g>
+
+        <!-- soft ground shadows -->
+        <g fill="#081c19" opacity=".34" filter="url(#houseShadow)">
+          <ellipse cx="450" cy="465" rx="235" ry="28"/><ellipse cx="1000" cy="470" rx="275" ry="31"/>
+        </g>
+
+        <!-- left cottage: timber walls, stone foundation and steep red roof -->
+        <g transform="translate(235 213)">
+          <rect x="25" y="217" width="408" height="28" rx="6" fill="#6c503d" opacity=".9"/>
+          <path d="M56 115 205 20 385 113V242H56Z" fill="url(#cabinWallGold)" stroke="#694633" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M56 150H385M56 184H385" stroke="#8e6041" stroke-width="5" opacity=".5"/>
+          <path d="M38 129 205 7 405 129 389 158 205 48 53 158Z" fill="url(#roofRed)" stroke="#64372f" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M35 126Q82 109 121 130Q157 106 199 126Q240 105 283 128Q327 108 403 132L390 150Q334 139 284 151Q237 137 199 151Q153 137 119 151Q77 137 48 151Z" fill="url(#snowRoof)"/>
+          <path d="M79 130 205 42 356 132" fill="none" stroke="#f8f5e9" stroke-width="12" stroke-linecap="round" opacity=".9"/>
+          <path d="M79 151V217M356 151V217" stroke="#714a35" stroke-width="6" opacity=".65"/>
+          <!-- chimney -->
+          <path d="M301 42V-8H342V66" fill="#8a5741" stroke="#603d31" stroke-width="5"/>
+          <path d="M294 -9Q322 -20 349 -8L345 4H297Z" fill="url(#snowRoof)"/>
+          <!-- attic window -->
+          <path d="M174 101 205 78 236 101V139H174Z" fill="#764733" stroke="#e4c28a" stroke-width="4"/>
+          <path d="M181 106 205 87 229 106V132H181Z" fill="url(#windowLight)" filter="url(#warmGlow)"/>
+          <path d="M205 89V133M182 111H228" stroke="#8a5838" stroke-width="4"/>
+          <!-- lower windows -->
+          <use href="#windowPane" transform="translate(86 163) scale(.93)"/>
+          <use href="#windowPane" transform="translate(299 163) scale(.93)"/>
+          <!-- front door -->
+          <rect x="177" y="157" width="58" height="88" rx="4" fill="#633f31" stroke="#dfbd83" stroke-width="5"/>
+          <rect x="185" y="166" width="42" height="70" rx="2" fill="#9a6542"/>
+          <path d="M206 168V235M187 200H225" stroke="#d7b17b" stroke-width="3" opacity=".65"/>
+          <circle cx="222" cy="205" r="3.5" fill="#f2d89e"/>
+          <!-- wreath -->
+          <circle cx="206" cy="151" r="12" fill="none" stroke="#527a5d" stroke-width="5"/>
+          <circle cx="198" cy="146" r="3" fill="#b84e43"/><circle cx="213" cy="155" r="3" fill="#b84e43"/>
+          <!-- snowy eaves -->
+          <path d="M47 148Q68 138 88 148Q105 133 127 146Q150 134 172 149Q195 134 215 147Q239 133 262 148Q286 133 309 147Q338 132 364 148Q390 139 405 151L399 166Q373 157 356 166Q326 156 309 165Q278 155 262 165Q231 155 214 165Q187 156 171 166Q142 156 126 165Q98 155 85 165Q61 157 52 166Z" fill="url(#snowRoof)"/>
+          <path d="M66 242H376" stroke="#e6d3ad" stroke-width="5" opacity=".5"/>
+          <path d="M61 248H388" stroke="#644a39" stroke-width="5" opacity=".5"/>
+          <!-- stones and snow on foundation -->
+          <g fill="#8d7863"><rect x="63" y="228" width="39" height="14" rx="5"/><rect x="109" y="230" width="48" height="12" rx="5"/><rect x="260" y="229" width="45" height="13" rx="5"/><rect x="315" y="228" width="62" height="14" rx="5"/></g>
+          <path d="M47 242Q94 230 133 239Q184 230 230 240Q292 229 341 239Q373 231 399 241L397 254H48Z" fill="url(#snowRoof)"/>
+        </g>
+
+        <!-- right larger chalet with a little side wing -->
+        <g transform="translate(813 235)">
+          <rect x="0" y="205" width="482" height="31" rx="6" fill="#684b38"/>
+          <!-- side wing -->
+          <path d="M315 122 382 74 470 123V224H315Z" fill="#a16e4b" stroke="#674532" stroke-width="6"/>
+          <path d="M300 129 384 62 489 129 474 153 384 91 318 153Z" fill="url(#roofGreen)" stroke="#3b5141" stroke-width="6"/>
+          <path d="M302 127Q328 113 348 125Q369 110 390 125Q420 111 443 127Q469 117 489 132L477 147Q454 140 439 150Q410 139 390 150Q367 140 348 151Q327 141 311 148Z" fill="url(#snowRoof)"/>
+          <!-- main building -->
+          <path d="M24 111 223 5 432 111V224H24Z" fill="url(#cabinWall)" stroke="#674532" stroke-width="7"/>
+          <path d="M24 158H432M24 193H432" stroke="#744b35" stroke-width="5" opacity=".45"/>
+          <path d="M3 119 220 -3 454 119 438 151 220 43 23 151Z" fill="url(#roofRed)" stroke="#66372f" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M4 116Q49 99 90 117Q129 99 168 117Q207 98 246 117Q286 99 323 118Q367 98 407 119Q434 111 454 125L441 145Q413 137 399 147Q362 137 343 148Q304 137 286 148Q247 137 225 148Q188 136 167 149Q127 136 108 149Q70 137 52 149Q27 141 11 149Z" fill="url(#snowRoof)"/>
+          <path d="M51 128 220 32 405 128" stroke="#f7f3e7" stroke-width="13" fill="none" stroke-linecap="round" opacity=".95"/>
+          <!-- roof dormer -->
+          <path d="M177 57 220 28 264 57V112H177Z" fill="#a86c4b" stroke="#684534" stroke-width="5"/>
+          <path d="M165 61 220 22 277 61 266 76 220 45 178 76Z" fill="url(#snowRoof)"/>
+          <rect x="199" y="70" width="42" height="39" rx="3" fill="#654332" stroke="#e4c28d" stroke-width="4"/>
+          <rect x="205" y="76" width="30" height="27" rx="2" fill="url(#windowLight)" filter="url(#warmGlow)"/>
+          <path d="M220 77V103M206 89H234" stroke="#8a5939" stroke-width="3"/>
+          <!-- front windows -->
+          <use href="#windowPane" transform="translate(55 145) scale(.9)"/>
+          <use href="#windowPane" transform="translate(135 145) scale(.9)"/>
+          <use href="#windowPane" transform="translate(298 145) scale(.9)"/>
+          <use href="#windowPane" transform="translate(378 145) scale(.9)"/>
+          <!-- central entrance -->
+          <rect x="202" y="150" width="62" height="86" rx="4" fill="#603d30" stroke="#e4c28a" stroke-width="5"/>
+          <rect x="211" y="159" width="44" height="67" rx="2" fill="#9a6641"/>
+          <rect x="219" y="166" width="28" height="28" rx="2" fill="url(#windowLight)"/>
+          <path d="M233 159V226" stroke="#d9b17a" stroke-width="3"/>
+          <circle cx="249" cy="202" r="3.5" fill="#f2d89e"/>
+          <!-- sign and garland -->
+          <rect x="157" y="118" width="153" height="25" rx="5" fill="#6c3a32" stroke="#d4b37b" stroke-width="2"/>
+          <text x="233" y="135" text-anchor="middle" fill="#f3d9a8" font-family="Georgia,serif" font-size="13" letter-spacing="2">NORTHSTAR</text>
+          <path d="M37 139Q85 154 132 140Q177 155 224 140Q275 155 321 141Q368 153 420 140" fill="none" stroke="#577b5c" stroke-width="5"/>
+          <g fill="#d5b36c"><circle cx="76" cy="146" r="4"/><circle cx="129" cy="146" r="4"/><circle cx="179" cy="147" r="4"/><circle cx="278" cy="147" r="4"/><circle cx="332" cy="146" r="4"/><circle cx="386" cy="145" r="4"/></g>
+          <!-- snow-laden roof fringe -->
+          <path d="M9 140Q28 130 47 141Q68 128 89 142Q110 128 132 142Q153 129 177 143Q201 130 223 143Q246 129 269 143Q290 129 313 143Q337 129 360 143Q386 130 410 143Q433 135 449 147L445 161Q426 153 411 162Q385 153 360 162Q335 153 313 162Q286 153 267 162Q244 153 222 162Q198 152 176 163Q151 153 132 162Q108 153 88 162Q64 153 47 163Q27 154 13 164Z" fill="url(#snowRoof)"/>
+          <!-- foundation trim -->
+          <path d="M24 225H432" stroke="#e7d2ab" stroke-width="6" opacity=".48"/>
+        </g>
+
+        <!-- foreground trees frame the cottages -->
+        <g>
+          <use href="#firTree" transform="translate(42 380) scale(.58)"/>
+          <use href="#firTree" transform="translate(685 380) scale(.63)"/>
+          <use href="#firTree" transform="translate(758 383) scale(.54)"/>
+          <use href="#firTree" transform="translate(1360 380) scale(.57)"/>
+        </g>
+
+        <!-- small illuminated windows in the trees and warm lanterns -->
+        <g class="bulb" filter="url(#warmGlow)">
+          <circle cx="105" cy="355" r="9" fill="#b94f45" stroke="#e8ba8b" stroke-width="2"/>
+          <circle cx="1322" cy="354" r="9" fill="#b94f45" stroke="#e8ba8b" stroke-width="2"/>
+          <circle cx="561" cy="421" r="6" fill="#d7b46f"/><circle cx="900" cy="421" r="6" fill="#d7b46f"/>
+        </g>
+        <g transform="translate(525 421)">
+          <rect x="0" y="0" width="43" height="41" rx="5" fill="#9d493d" stroke="#6e392f" stroke-width="3"/>
+          <path d="M21 0V41M0 16H43" stroke="#e6c98f" stroke-width="5"/>
+          <path d="M20 2C-1 -16 -12 -3 -4 5Q5 10 20 5C35 -15 53 -5 44 4Q34 10 20 5" fill="none" stroke="#e6c98f" stroke-width="4"/>
+        </g>
+        <g transform="translate(1126 431)">
+          <rect x="0" y="0" width="48" height="35" rx="5" fill="#426b58" stroke="#28493d" stroke-width="3"/>
+          <path d="M24 0V35M0 13H48" stroke="#e5cb91" stroke-width="4"/>
+        </g>
+
+        <!-- rolling snow drifts and a soft path to the cottages -->
+        <path d="M0 461Q90 436 181 460Q265 438 350 460Q443 435 535 464Q641 443 728 465Q820 436 915 462Q1015 438 1106 465Q1212 437 1304 459Q1384 444 1440 459V540H0Z" fill="#e9e8d9"/>
+        <path d="M0 478Q110 461 198 482Q305 458 398 482Q504 463 602 484Q706 462 812 486Q929 463 1031 482Q1140 462 1243 483Q1351 464 1440 483V540H0Z" fill="#d8d9cd" opacity=".8"/>
+        <path d="M606 540Q626 504 644 486Q665 505 687 540Z" fill="#c9cbbb" opacity=".5"/>
+        <g fill="#f8f6ec" opacity=".9">
+          <ellipse cx="162" cy="466" rx="46" ry="9"/><ellipse cx="389" cy="472" rx="57" ry="8"/>
+          <ellipse cx="812" cy="472" rx="49" ry="8"/><ellipse cx="1189" cy="470" rx="61" ry="9"/>
+        </g>
+        <g fill="#f1e7d0" opacity=".9"><circle cx="205" cy="485" r="3"/><circle cx="434" cy="492" r="2"/><circle cx="1007" cy="490" r="3"/><circle cx="1278" cy="485" r="2.5"/></g>
+      </svg>
+      <div class="hero-ground"></div>
+    </section>
+    <div class="hero-fade"></div>
+
+    <main>
+      <section class="section auth-section" id="advent-entry">
+        <div class="view active" id="login-view">
+          <div class="auth-layout">
+            <div class="story-panel" id="how-it-works">
+              <div class="eyebrow">A season of gratitude</div>
+              <h2>Праздник начинается с маленького сюрприза</h2>
+              <p>Каждый день открывается новое окошко с тёплым пожеланием и личным праздничным кодом. Можно наверстать пропущенные дни, но будущие сюрпризы останутся закрытыми до своей даты.</p>
+              <div class="story-meta">
+                <div class="meta-chip"><b>14</b> зимних сюрпризов</div>
+                <div class="meta-chip">✦ <b>28.12.26 — 10.01.27</b></div>
+                <div class="meta-chip">❄ Для команды больницы</div>
+              </div>
+            </div>
+            <div class="login-card">
+              <div class="card-kicker">Your winter pass</div>
+              <h2>Войти в адвент</h2>
+              <p class="muted">Используйте персональный ключ, который выдал главный врач.</p>
+              <div class="role-switch" role="tablist" aria-label="Тип входа">
+                <button class="active" id="employee-role" type="button" role="tab" aria-selected="true">Сотрудник</button>
+                <button id="chief-role" type="button" role="tab" aria-selected="false">Главный врач</button>
+              </div>
+              <form id="login-form">
+                <div class="field" id="nickname-field"><label for="login-nickname">Ваш никнейм</label><input id="login-nickname" autocomplete="username" placeholder="Например, Ivanov" maxlength="40" required></div>
+                <div class="field"><label for="login-key">Индивидуальный ключ</label><input id="login-key" type="password" autocomplete="current-password" placeholder="Введите ваш ключ" minlength="12" maxlength="160" required></div>
+                <div class="error" id="login-error" role="alert"></div>
+                <button class="btn btn-wide" id="login-submit" type="submit">Войти и открыть праздник&nbsp; →</button>
+              </form>
+              <p class="muted" style="font-size:9px;margin:14px 0 0">Персональный ключ сотрудника действует, пока главный врач его не отзовёт. Сессия на этом устройстве действует 12 часов.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="view" id="employee-view">
+          <div class="dashboard">
+            <div class="dash-head">
+              <div><div class="eyebrow">Your personal advent</div><h2>Добро пожаловать, <span id="employee-name-title">друг</span></h2><p>Пусть каждый день принесёт немного тепла и хороших новостей.</p></div>
+              <div class="dashboard-tools"><div class="user-chip"><span class="avatar" id="employee-avatar">С</span><span><b id="employee-chip-name">Сотрудник</b><small>Участник адвента</small></span></div><button class="btn btn-outline btn-sm" id="employee-logout" type="button">Выйти</button></div>
+            </div>
+            <div class="stats">
+              <div class="stat"><small>Получено сюрпризов</small><strong id="claimed-count">0 / 14</strong></div>
+              <div class="stat"><small>Следующее окошко</small><strong id="next-day">—</strong></div>
+              <div class="stat"><small>Зимнее настроение</small><strong>100%</strong></div>
+            </div>
+            <div class="progress-card"><div class="progress-head"><span>Ваш путь маленьких чудес</span><b id="progress-label">0 из 14</b></div><div class="progress-track"><div class="progress-fill" id="employee-progress"></div></div></div>
+            <div class="section-heading"><h3>Адвент-календарь</h3><p>28 декабря 2026 — 10 января 2027</p></div>
+            <div class="calendar-frame"><div class="calendar-grid" id="calendar-grid"></div></div>
+            <p class="dashboard-note">Уже открытые дни можно забрать позже. Каждое окошко выдаёт один уникальный персональный код.</p>
+          </div>
+        </div>
+
+        <div class="view" id="admin-view">
+          <div class="dashboard">
+            <div class="dash-head">
+              <div><div class="eyebrow">Private winter office</div><h2>Панель главного врача</h2><p>Управление ключами, сюрпризами и историей адвент-календаря.</p></div>
+              <div class="dashboard-tools"><div class="user-chip"><span class="avatar">✦</span><span><b>Главный врач</b><small>Администратор</small></span></div><button class="btn btn-outline btn-sm" id="admin-logout" type="button">Выйти</button></div>
+            </div>
+            <div class="stats">
+              <div class="stat"><small>Сотрудников</small><strong id="metric-staff">0</strong></div>
+              <div class="stat"><small>Выдано призов</small><strong id="metric-claims">0</strong></div>
+              <div class="stat"><small>Окошек в календаре</small><strong>14</strong></div>
+            </div>
+            <div class="admin-tabs" role="tablist" aria-label="Разделы панели"><button class="active" data-tab="staff" type="button">Сотрудники</button><button data-tab="prizes" type="button">Призы</button><button data-tab="archive" type="button">Архив</button><button data-tab="settings" type="button">Настройки</button></div>
+            <section class="admin-panel active" id="panel-staff">
+              <div class="panel-card">
+                <h3>Создать персональный ключ</h3><p>Ключ закрепляется за никнеймом. Он действует до тех пор, пока вы его не отзовёте или не замените.</p>
+                <form class="inline-form" id="create-staff-form">
+                  <div class="field"><label for="new-staff-name">Никнейм сотрудника</label><input id="new-staff-name" maxlength="40" placeholder="Например, Petrova" required></div>
+                  <div class="field"><label for="new-staff-dept">Отделение / должность</label><input id="new-staff-dept" maxlength="80" placeholder="Терапия, регистратура…"></div>
+                  <button class="btn btn-green" type="submit">＋ Создать ключ</button>
+                </form>
+                <div class="new-key hidden" id="new-key-result"><b id="new-key-heading">Новый ключ сотрудника — скопируйте и передайте лично</b><code id="new-key-value"></code><button class="btn btn-outline btn-sm" id="copy-new-key" type="button">Скопировать ключ</button></div>
+                <div class="staff-list" id="staff-list"><div class="empty">Загрузка сотрудников…</div></div>
+              </div>
+            </section>
+            <section class="admin-panel" id="panel-prizes">
+              <div class="panel-card"><h3>Содержание 14 сюрпризов</h3><p>Текст показывается сотруднику после открытия окошка. Изменения применяются к будущим открытиям; выданные призы остаются в архиве без изменений.</p><div class="prize-editor" id="prize-editor"></div><div class="panel-actions"><button class="btn" id="save-prizes" type="button">Сохранить сюрпризы</button></div></div>
+            </section>
+            <section class="admin-panel" id="panel-archive">
+              <div class="panel-card"><h3>История открытий</h3><p>Кто, когда и какой персональный код получил.</p><div id="archive-content"><div class="empty">Загрузка архива…</div></div></div>
+            </section>
+            <section class="admin-panel" id="panel-settings">
+              <div class="panel-card"><h3>Безопасность администратора</h3><p>Ротация создаёт новый ключ главного врача. Старый ключ перестанет работать для новых входов. Скопируйте новый ключ до закрытия этого окна.</p><button class="btn btn-red" id="rotate-chief-key" type="button">Сгенерировать новый ключ главного врача</button><div class="new-key hidden" id="chief-key-result"><b>Новый ключ главного врача — сохраните его сейчас</b><code id="chief-key-value"></code><button class="btn btn-outline btn-sm" id="copy-chief-key" type="button">Скопировать ключ</button></div></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot"><span class="foot-mark">✦ NORTHSTAR · WINTER 2026/27</span><span>Создано для людей, которые каждый день заботятся о других.</span><span>28.12.2026 — 10.01.2027</span></footer>
+  </div>
+
+  <div class="modal-backdrop" id="prize-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="prize-modal">
+      <button class="modal-close" id="close-prize-modal" type="button" aria-label="Закрыть">×</button>
+      <div class="prize-star">✧</div><div class="eyebrow" id="modal-date">YOUR DAILY SURPRISE</div>
+      <h2 id="modal-title">Твой сюрприз готов</h2>
+      <p class="prize-copy" id="modal-copy"></p>
+      <div class="prize-code" id="modal-code"></div>
+      <div class="modal-actions"><button class="btn" id="copy-prize-code" type="button">Скопировать код</button><button class="btn btn-soft" id="close-prize-action" type="button">Прекрасно ✦</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const API_URL = 'https://aciwbchfucovzmxlmoqw.supabase.co/functions/v1/northstar-advent-api';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_BtfvEwBiwP-Oi35FCt2lzw_Vu6HgkFN';
+      const DAY_COUNT = 14;
+      const $ = (id) => document.getElementById(id);
+      const state = { role: 'employee', user: null, token: null, expiresAt: null, days: [], staff: [], claims: [], sound: true, toastTimer: null, audio: null };
+      const errText = {
+        INVALID_LOGIN: 'Неверный никнейм или ключ. Проверьте данные и попробуйте ещё раз.',
+        TOO_MANY_ATTEMPTS: 'Слишком много попыток. Попробуйте позже.',
+        AUTH_NOT_CONFIGURED: 'Вход главного врача пока не настроен. Обратитесь к администратору системы.',
+        NICKNAME_ALREADY_EXISTS: 'Этот никнейм уже активен. Найдите его в списке сотрудников.',
+        DAY_NOT_OPEN_YET: 'Это окошко откроется в свой день. Будущие сюрпризы пока подождут.',
+        PRIZE_NOT_CONFIGURED: 'Главный врач ещё не добавил сюрприз для этого дня.',
+        UNAUTHORIZED: 'Сессия завершилась. Войдите ещё раз.',
+        EMPLOYEE_ONLY: 'Это действие доступно сотруднику.',
+        CHIEF_ONLY: 'Этот раздел доступен только главному врачу.',
+        INVALID_STAFF: 'Не удалось определить сотрудника.',
+        STAFF_NOT_FOUND: 'Сотрудник не найден.',
+      };
+      function showToast(message) {
+        const box = $('toast'); box.textContent = message; box.classList.add('show');
+        clearTimeout(state.toastTimer); state.toastTimer = setTimeout(() => box.classList.remove('show'), 3100);
+      }
+      function showError(id, message) { const el = $(id); el.textContent = message; el.classList.add('show'); }
+      function clearError(id) { $(id).textContent = ''; $(id).classList.remove('show'); }
+      function setBusy(button, busy, text) {
+        if (!button.dataset.original) button.dataset.original = button.textContent;
+        button.disabled = busy; button.textContent = busy ? text : button.dataset.original;
+      }
+      function clearSession() {
+        sessionStorage.removeItem('northstar_session');
+        state.token = null; state.expiresAt = null; state.user = null; state.days = [];
+      }
+      function saveSession(data) {
+        state.token = data.token; state.expiresAt = data.expires_at; state.user = data.user; state.role = data.user.role;
+        sessionStorage.setItem('northstar_session', JSON.stringify({ token: data.token, expires_at: data.expires_at }));
+      }
+      function loadSavedSession() {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem('northstar_session') || 'null');
+          if (!saved || !saved.token || Date.parse(saved.expires_at) <= Date.now()) return null;
+          state.token = saved.token; state.expiresAt = saved.expires_at; return saved;
+        } catch { return null; }
+      }
+      async function api(action, payload = {}) {
+        const headers = { 'Content-Type': 'application/json', 'apikey': SUPABASE_PUBLISHABLE_KEY };
+        if (state.token) headers.Authorization = `Bearer ${state.token}`;
+        let res;
+        try {
+          res = await fetch(API_URL, { method: 'POST', headers, body: JSON.stringify({ action, ...payload }), cache: 'no-store' });
+        } catch (e) { throw new Error('NETWORK_ERROR'); }
+        let data;
+        try { data = await res.json(); } catch { throw new Error('SERVER_RESPONSE_ERROR'); }
+        if (!res.ok || !data.ok) {
+          const code = data.error || 'SERVER_ERROR';
+          if (code === 'UNAUTHORIZED') { clearSession(); setView('login'); }
+          throw new Error(code);
+        }
+        return data;
+      }
+      function messageFor(error) {
+        if (errText[error.message]) return errText[error.message];
+        if (error.message === 'NETWORK_ERROR') return 'Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз.';
+        if (error.message === 'SERVER_RESPONSE_ERROR') return 'Сервер вернул неожиданный ответ. Попробуйте ещё раз позже.';
+        if (error.message === 'INVALID_PRIZE') return 'Проверьте текст сюрприза: он не должен быть пустым.';
+        return 'Не удалось выполнить действие. Попробуйте ещё раз.';
+      }
+      function setView(view) {
+        ['login','employee','admin'].forEach(name => $(`${name}-view`).classList.toggle('active', name === view));
+        $('logout-top').classList.toggle('hidden', view === 'login');
+        $('advent-entry').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      function formatDate(date) {
+        const value = new Date(`${date}T12:00:00`);
+        return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' }).format(value);
+      }
+      function dateLabel(date) {
+        const value = new Date(`${date}T12:00:00`);
+        return new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: 'short' }).format(value).replace('.', '').toUpperCase();
+      }
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      }
+      function initSnowfall() {
+        const canvas = $('snowfall');
+        if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const ctx = canvas.getContext('2d', { alpha: true });
+        if (!ctx) return;
+        let width = 0, height = 0, dpr = 1, frame = 0, last = 0;
+        const flakes = [];
+        const count = () => Math.min(92, Math.max(34, Math.round(width / 15)));
+        const makeFlake = (fromTop = false) => ({
+          x: Math.random() * width,
+          y: fromTop ? -12 - Math.random() * height * .35 : Math.random() * height,
+          radius: .55 + Math.random() * 1.75,
+          speed: .18 + Math.random() * .52,
+          drift: .14 + Math.random() * .48,
+          phase: Math.random() * Math.PI * 2,
+          opacity: .22 + Math.random() * .4,
+          blur: Math.random() > .78 ? 2.2 : .45
+        });
+        const resize = () => {
+          width = window.innerWidth; height = window.innerHeight;
+          dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+          canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+          canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          flakes.length = 0;
+          for (let i = 0; i < count(); i++) flakes.push(makeFlake());
+        };
+        const draw = (time) => {
+          if (document.hidden) { frame = requestAnimationFrame(draw); return; }
+          const delta = Math.min(2, last ? (time - last) / 16.67 : 1); last = time;
+          ctx.clearRect(0, 0, width, height);
+          for (const flake of flakes) {
+            flake.phase += .006 * delta;
+            flake.y += flake.speed * delta;
+            flake.x += Math.sin(flake.phase) * flake.drift * delta + .045 * delta;
+            if (flake.y > height + 12 || flake.x > width + 10) Object.assign(flake, makeFlake(true), { x: Math.random() * width });
+            ctx.beginPath();
+            ctx.fillStyle = `rgba(244,248,244,${flake.opacity})`;
+            ctx.shadowColor = 'rgba(230,242,236,.36)';
+            ctx.shadowBlur = flake.blur;
+            ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+          frame = requestAnimationFrame(draw);
+        };
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && !frame) { last = 0; frame = requestAnimationFrame(draw); } });
+        frame = requestAnimationFrame(draw);
+      }
+      function playHover() {
+        if (!state.sound) return;
+        const nowMs = performance.now();
+        if (state.hoverPlayedAt && nowMs - state.hoverPlayedAt < 90) return;
+        state.hoverPlayedAt = nowMs;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!state.audio) state.audio = new AudioCtx();
+          if (state.audio.state === 'suspended') state.audio.resume();
+          const ctx = state.audio, now = ctx.currentTime;
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(590, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + .055);
+          gain.gain.setValueAtTime(.0001, now);
+          gain.gain.exponentialRampToValueAtTime(.009, now + .012);
+          gain.gain.exponentialRampToValueAtTime(.0001, now + .075);
+          osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + .08);
+        } catch (_) { /* hover sound is a progressive enhancement */ }
+      }
+      document.addEventListener('pointerover', event => {
+        if (event.pointerType !== 'mouse') return;
+        const target = event.target.closest('button, a, [role="button"], .day');
+        if (!target || target.disabled || target.contains(event.relatedTarget)) return;
+        playHover();
+      }, { passive: true });
+
+      function playClick() {
+        if (!state.sound) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!state.audio) state.audio = new AudioCtx();
+          if (state.audio.state === 'suspended') state.audio.resume();
+          const ctx = state.audio, now = ctx.currentTime;
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(640, now); osc.frequency.exponentialRampToValueAtTime(440, now + .065);
+          gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.035, now + .009); gain.gain.exponentialRampToValueAtTime(.0001, now + .095);
+          osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + .1);
+        } catch (_) { /* audio is a progressive enhancement */ }
+      }
+      function playReveal() {
+        if (!state.sound) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!state.audio) state.audio = new AudioCtx();
+          if (state.audio.state === 'suspended') state.audio.resume();
+          const ctx = state.audio, now = ctx.currentTime;
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const o = ctx.createOscillator(), g = ctx.createGain(), start = now + i * .12;
+            o.type = 'sine'; o.frequency.value = freq;
+            g.gain.setValueAtTime(.0001, start); g.gain.exponentialRampToValueAtTime(.045, start + .025); g.gain.exponentialRampToValueAtTime(.0001, start + .32);
+            o.connect(g); g.connect(ctx.destination); o.start(start); o.stop(start + .34);
+          });
+        } catch (_) { /* audio is a progressive enhancement */ }
+      }
+      initSnowfall();
+      $('sound-toggle').addEventListener('click', () => {
+        state.sound = !state.sound;
+        $('sound-toggle').textContent = state.sound ? '♫' : '♪̸';
+        $('sound-toggle').title = state.sound ? 'Звуки включены' : 'Звуки выключены';
+        $('sound-toggle').setAttribute('aria-label', state.sound ? 'Выключить звуки' : 'Включить звуки');
+        if (state.sound) playClick();
+      });
+      document.addEventListener('click', event => {
+        const target = event.target.closest('button, a');
+        if (target && target.id !== 'sound-toggle' && !target.disabled) playClick();
+      }, true);
+
+      function activateRole(role) {
+        state.role = role;
+        $('employee-role').classList.toggle('active', role === 'employee');
+        $('chief-role').classList.toggle('active', role === 'chief');
+        $('employee-role').setAttribute('aria-selected', String(role === 'employee'));
+        $('chief-role').setAttribute('aria-selected', String(role === 'chief'));
+        $('nickname-field').classList.toggle('hidden', role === 'chief');
+        $('login-nickname').required = role === 'employee';
+        clearError('login-error');
+      }
+      $('employee-role').addEventListener('click', () => activateRole('employee'));
+      $('chief-role').addEventListener('click', () => activateRole('chief'));
+
+      $('login-form').addEventListener('submit', async event => {
+        event.preventDefault(); clearError('login-error');
+        const button = $('login-submit'); setBusy(button, true, 'Проверяем ключ…');
+        try {
+          const payload = { role: state.role, key: $('login-key').value.trim() };
+          if (state.role === 'employee') payload.nickname = $('login-nickname').value.trim();
+          const result = await api('login', payload);
+          saveSession(result); $('login-key').value = '';
+          if (state.role === 'chief') { await loadAdmin(); setView('admin'); }
+          else { await loadEmployee(); setView('employee'); }
+        } catch (error) { showError('login-error', messageFor(error)); }
+        finally { setBusy(button, false, 'Войти и открыть праздник  →'); }
+      });
+
+      async function loadEmployee() {
+        const result = await api('calendar'); state.days = result.days || [];
+        $('employee-name-title').textContent = state.user.nickname;
+        $('employee-chip-name').textContent = state.user.nickname;
+        $('employee-avatar').textContent = [...state.user.nickname][0]?.toLocaleUpperCase('ru-RU') || 'С';
+        renderEmployee();
+      }
+      function renderEmployee() {
+        const claimed = state.days.filter(d => d.claimed).length;
+        $('claimed-count').textContent = `${claimed} / 14`;
+        $('progress-label').textContent = `${claimed} из 14`;
+        $('employee-progress').style.width = `${claimed / DAY_COUNT * 100}%`;
+        const next = state.days.find(d => d.available && !d.claimed);
+        $('next-day').textContent = next ? `№ ${next.day_number}` : (claimed === DAY_COUNT ? 'Все открыты' : 'Скоро');
+        const grid = $('calendar-grid'); grid.innerHTML = '';
+        state.days.forEach((day, i) => {
+          const card = document.createElement('button'); card.type = 'button'; card.style.setProperty('--i', i);
+          card.className = `day ${day.claimed ? 'claimed' : day.available ? 'available' : 'locked'}`;
+          card.disabled = !day.available;
+          const status = day.claimed ? 'Сюрприз получен' : day.available ? 'Открыть окошко' : 'Откроется позже';
+          const symbol = day.claimed ? '✦' : day.available ? '✧' : '❄';
+          card.innerHTML = `<span class="day-top"><span>${escapeHtml(dateLabel(day.calendar_date))}</span><span class="day-icon">${symbol}</span></span><span class="day-number">${String(day.day_number).padStart(2,'0')}</span><span class="day-bottom"><span>${status}</span><b>${day.available ? '↗' : '·'}</b></span>`;
+          if (day.available) card.addEventListener('click', () => openDay(day.day_number));
+          grid.append(card);
+        });
+      }
+      async function openDay(dayNumber) {
+        const button = [...$('calendar-grid').children].find(el => el.querySelector('.day-number')?.textContent === String(dayNumber).padStart(2,'0'));
+        if (button) button.disabled = true;
+        try {
+          const result = await api('claim-day', { day_number: dayNumber });
+          const prize = result.prize;
+          $('modal-date').textContent = `${formatDate(state.days[dayNumber - 1].calendar_date)} · ОКОШКО ${String(dayNumber).padStart(2,'0')}`;
+          $('modal-title').textContent = result.already_claimed ? 'Твой сюрприз ждёт тебя' : 'Маленькое чудо для тебя';
+          $('modal-copy').textContent = prize.text;
+          $('modal-code').textContent = prize.code;
+          $('prize-modal').classList.add('show');
+          playReveal(); makeConfetti();
+          $('copy-prize-code').onclick = () => copyText(prize.code, 'Персональный код скопирован.');
+          await loadEmployee();
+        } catch (error) { showToast(messageFor(error)); if (error.message !== 'UNAUTHORIZED') renderEmployee(); }
+        finally { if (button && button.isConnected) button.disabled = false; }
+      }
+      function makeConfetti() {
+        const shades = ['#e7cf9b','#ae5a4f','#789b84','#f8f0dd','#c9a66c'];
+        for (let i = 0; i < 54; i++) {
+          const item = document.createElement('i'); item.className = 'confetti'; item.style.left = `${Math.random() * 100}%`;
+          item.style.background = shades[i % shades.length]; item.style.setProperty('--drift', `${(Math.random() - .5) * 210}px`);
+          item.style.animationDelay = `${Math.random() * .6}s`; document.body.append(item); setTimeout(() => item.remove(), 3900);
+        }
+      }
+      function closePrize() { $('prize-modal').classList.remove('show'); }
+      $('close-prize-modal').addEventListener('click', closePrize);
+      $('close-prize-action').addEventListener('click', closePrize);
+      $('prize-modal').addEventListener('click', event => { if (event.target === $('prize-modal')) closePrize(); });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape') closePrize(); });
+      async function copyText(value, successText) {
+        try { await navigator.clipboard.writeText(value); showToast(successText); }
+        catch { showToast(`Скопируйте вручную: ${value}`); }
+      }
+
+      async function loadAdmin() {
+        const [calendar, staff, archive] = await Promise.all([api('calendar'), api('staff-list'), api('archive')]);
+        state.days = calendar.days || []; state.staff = staff.staff || []; state.claims = archive.claims || [];
+        renderAdmin();
+      }
+      function renderAdmin() {
+        $('metric-staff').textContent = state.staff.length;
+        $('metric-claims').textContent = state.claims.length;
+        renderStaff(); renderPrizeEditor(); renderArchive();
+      }
+      function renderStaff() {
+        const host = $('staff-list'); host.innerHTML = '';
+        if (!state.staff.length) { host.innerHTML = '<div class="empty">Пока нет сотрудников. Создайте первый персональный ключ.</div>'; return; }
+        state.staff.forEach(person => {
+          const row = document.createElement('div'); row.className = 'staff-row';
+          const status = person.is_active ? '<span class="status">Ключ действует</span>' : '<span class="status off">Ключ отозван</span>';
+          row.innerHTML = `<div class="staff-meta"><strong>${escapeHtml(person.nickname)} ${status}</strong><small>${escapeHtml(person.department || 'Отделение не указано')} · создан ${new Date(person.created_at).toLocaleDateString('ru-RU')}</small></div><div class="staff-actions"><button class="btn btn-soft btn-sm" data-action="copy-id" type="button">ID профиля</button>${person.is_active ? `<button class="btn btn-outline btn-sm" data-action="reset" type="button">Новый ключ</button><button class="btn btn-danger btn-sm" data-action="delete" type="button">Удалить ключ</button>` : `<button class="btn btn-green btn-sm" data-action="reissue" type="button">Выдать новый</button>`}</div>`;
+          row.querySelector('[data-action="copy-id"]').addEventListener('click', () => copyText(person.id, 'ID профиля скопирован.'));
+          const reset = row.querySelector('[data-action="reset"]'); if (reset) reset.addEventListener('click', () => changeStaffKey(person.id));
+          const del = row.querySelector('[data-action="delete"]'); if (del) del.addEventListener('click', () => deleteStaffCode(person));
+          const reissue = row.querySelector('[data-action="reissue"]'); if (reissue) reissue.addEventListener('click', () => reissueStaffCode(person));
+          host.append(row);
+        });
+      }
+      async function changeStaffKey(staffId) {
+        if (!confirm('Старый ключ сразу перестанет работать. Выпустить новый?')) return;
+        try { const result = await api('reset-employee-key', { staff_id: staffId }); showOneTimeKey(result.employee_key, 'Новый ключ сотрудника'); await loadAdmin(); }
+        catch (error) { showToast(messageFor(error)); }
+      }
+      async function deleteStaffCode(person) {
+        if (!confirm(`Отозвать ключ сотрудника «${person.nickname}»? Доступ будет прекращён, а история призов сохранится.`)) return;
+        try { await api('delete-staff-code', { staff_id: person.id }); showToast('Ключ отозван. История призов сохранена.'); await loadAdmin(); }
+        catch (error) { showToast(messageFor(error)); }
+      }
+      async function reissueStaffCode(person) {
+        try { const result = await api('create-staff', { nickname: person.nickname, department: person.department || '' }); showOneTimeKey(result.employee_key, 'Новый ключ для ' + person.nickname); await loadAdmin(); }
+        catch (error) { showToast(messageFor(error)); }
+      }
+      function showOneTimeKey(value, heading) {
+        $('new-key-heading').textContent = `${heading} — скопируйте и передайте лично`;
+        $('new-key-value').textContent = value; $('new-key-result').classList.remove('hidden');
+        $('new-key-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      $('copy-new-key').addEventListener('click', () => copyText($('new-key-value').textContent, 'Ключ скопирован. Сохраните его в безопасном месте.'));
+      $('create-staff-form').addEventListener('submit', async event => {
+        event.preventDefault(); const nickname = $('new-staff-name').value.trim(); const department = $('new-staff-dept').value.trim();
+        try {
+          const result = await api('create-staff', { nickname, department });
+          showOneTimeKey(result.employee_key, result.reissued ? 'Повторно выпущенный ключ' : 'Новый ключ сотрудника');
+          $('create-staff-form').reset(); await loadAdmin();
+        } catch (error) { showToast(messageFor(error)); }
+      });
+      function renderPrizeEditor() {
+        const host = $('prize-editor'); host.innerHTML = '';
+        state.days.forEach(day => {
+          const item = document.createElement('div'); item.className = 'prize-edit';
+          item.innerHTML = `<label><span>ОКОШКО ${String(day.day_number).padStart(2,'0')}</span><b>${escapeHtml(formatDate(day.calendar_date))}</b></label><textarea maxlength="1200" data-day="${day.day_number}" placeholder="Напишите текст сюрприза…">${escapeHtml(day.prize_text || '')}</textarea>`;
+          host.append(item);
+        });
+      }
+      $('save-prizes').addEventListener('click', async () => {
+        const edits = [...$('prize-editor').querySelectorAll('textarea')].map(el => ({ day_number: Number(el.dataset.day), title: 'Сюрприз дня', prize_text: el.value.trim() })).filter(x => x.prize_text);
+        if (!edits.length) { showToast('Сначала добавьте хотя бы один текст сюрприза.'); return; }
+        const button = $('save-prizes'); setBusy(button, true, 'Сохраняем…');
+        try { await Promise.all(edits.map(day => api('update-prize', day))); showToast(`Сохранено сюрпризов: ${edits.length}.`); await loadAdmin(); }
+        catch (error) { showToast(messageFor(error)); }
+        finally { setBusy(button, false, 'Сохранить сюрпризы'); }
+      });
+      function renderArchive() {
+        const host = $('archive-content');
+        if (!state.claims.length) { host.innerHTML = '<div class="empty">Пока никто не открывал окошки. Здесь появятся сотрудники, даты, сюрпризы и индивидуальные коды.</div>'; return; }
+        const wrap = document.createElement('div'); wrap.className = 'table-wrap';
+        const table = document.createElement('table');
+        table.innerHTML = '<thead><tr><th>Сотрудник</th><th>Отделение</th><th>Дата</th><th>Окошко</th><th>Приз</th><th>Код</th><th>Получен</th></tr></thead><tbody></tbody>';
+        const tbody = table.querySelector('tbody');
+        state.claims.forEach(claim => {
+          const row = document.createElement('tr');
+          const values = [claim.nickname, claim.department || '—', formatDate(state.days.find(d => d.day_number === claim.day_number)?.calendar_date || '2026-12-28'), String(claim.day_number), claim.prize_title_snapshot, claim.prize_code, new Date(claim.claimed_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })];
+          values.forEach((value, i) => { const cell = document.createElement('td'); if (i === 5) { const code = document.createElement('code'); code.textContent = value; cell.append(code); } else cell.textContent = value; row.append(cell); });
+          tbody.append(row);
+        });
+        wrap.append(table); host.innerHTML = ''; host.append(wrap);
+      }
+      document.querySelectorAll('.admin-tabs button').forEach(button => button.addEventListener('click', () => {
+        document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.toggle('active', b === button));
+        document.querySelectorAll('.admin-panel').forEach(panel => panel.classList.toggle('active', panel.id === `panel-${button.dataset.tab}`));
+      }));
+      $('rotate-chief-key').addEventListener('click', async () => {
+        if (!confirm('Старый ключ главного врача перестанет работать для новых входов. Продолжить?')) return;
+        try { const result = await api('rotate-chief-key'); $('chief-key-value').textContent = result.chief_key; $('chief-key-result').classList.remove('hidden'); showToast('Новый ключ создан. Сохраните его сейчас.'); }
+        catch (error) { showToast(messageFor(error)); }
+      });
+      $('copy-chief-key').addEventListener('click', () => copyText($('chief-key-value').textContent, 'Ключ главного врача скопирован.'));
+
+      async function logout() {
+        try { if (state.token) await api('logout'); } catch (_) {}
+        clearSession(); activateRole('employee'); setView('login'); showToast('Вы вышли из системы.');
+      }
+      $('employee-logout').addEventListener('click', logout);
+      $('admin-logout').addEventListener('click', logout);
+      $('logout-top').addEventListener('click', logout);
+
+      async function restoreSession() {
+        const saved = loadSavedSession();
+        if (!saved) { clearSession(); return; }
+        try {
+          const result = await api('me'); state.user = result.user; state.role = result.user.role;
+          if (state.role === 'chief') { await loadAdmin(); setView('admin'); }
+          else { await loadEmployee(); setView('employee'); }
+        } catch (_) { clearSession(); setView('login'); }
+      }
+      restoreSession();
+    })();
+  </script>
+</body>
+</html>
