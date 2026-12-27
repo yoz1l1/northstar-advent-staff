@@ -24,7 +24,7 @@ create table if not exists public.northstar_staff (
 );
 
 create table if not exists public.northstar_calendar_days (
-  day_number smallint primary key check (day_number between 1 and 14),
+  day_number smallint primary key check (day_number between 1 and 10),
   calendar_date date not null unique,
   title text not null default 'Сюрприз дня',
   prize_text text not null default '',
