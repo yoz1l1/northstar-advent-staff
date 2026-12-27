@@ -6,7 +6,8 @@ const PUBLISHABLE_KEYS = (() => {
   try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}"); }
   catch { return {}; }
 })();
-const EXPECTED_PUBLIC_KEY = PUBLISHABLE_KEYS.default ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+// The Edge Functions gateway expects the legacy JWT anon key in the apikey header.
+const EXPECTED_PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? PUBLISHABLE_KEYS.anon ?? PUBLISHABLE_KEYS.default ?? "";
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   throw new Error("Missing Supabase server environment configuration");
@@ -375,45 +376,112 @@ async function claimDay(body: Record<string, unknown>, session: NonNullable<Awai
   if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 14) return fail(400, "INVALID_DAY");
 
   const { data: day, error: dayError } = await db.from("northstar_calendar_days")
-    .select("day_number,calendar_date,title,prize_text")
+    .select("day_number,calendar_date")
     .eq("day_number", dayNumber)
     .maybeSingle();
   if (dayError || !day) return fail(404, "DAY_NOT_FOUND");
   if (String(day.calendar_date) > berlinToday()) return fail(403, "DAY_NOT_OPEN_YET");
-  if (!String(day.prize_text ?? "").trim()) return fail(409, "PRIZE_NOT_CONFIGURED");
 
   const prizeCode = "NS-" + randomHex(4).toUpperCase() + "-" + randomHex(8).toUpperCase();
-  const { data: claim, error } = await db.from("northstar_claims").insert({
-    staff_id: session.staffId,
-    day_number: dayNumber,
-    prize_code: prizeCode,
-    prize_title_snapshot: day.title,
-    prize_text_snapshot: day.prize_text,
-  }).select("day_number,prize_code,prize_title_snapshot,prize_text_snapshot,claimed_at").single();
+  const { data: claim, error } = await db.rpc("northstar_claim_random_prize", {
+    p_staff_id: session.staffId,
+    p_day_number: dayNumber,
+    p_prize_code: prizeCode,
+  });
 
   if (error) {
-    if (error.code === "23505") {
-      const { data: existing } = await db.from("northstar_claims")
-        .select("day_number,prize_code,prize_title_snapshot,prize_text_snapshot,claimed_at")
-        .eq("staff_id", session.staffId)
-        .eq("day_number", dayNumber)
-        .maybeSingle();
-      if (existing) return response({ ok: true, already_claimed: true, prize: {
-        day_number: existing.day_number, code: existing.prize_code,
-        title: existing.prize_title_snapshot, text: existing.prize_text_snapshot,
-        claimed_at: existing.claimed_at,
-      } });
-    }
-    console.error("claim_create_failed", error.code);
+    console.error("atomic_prize_claim_failed", error.code);
     return fail(500, "CLAIM_FAILED");
   }
+  const status = String(claim?.status ?? "");
+  if (status === "ALREADY_CLAIMED") return fail(409, "ALREADY_CLAIMED");
+  if (status === "NO_PRIZES_LEFT") return fail(409, "NO_PRIZES_LEFT");
+  if (status === "DAY_NOT_OPEN_YET") return fail(403, "DAY_NOT_OPEN_YET");
+  if (status === "STAFF_INACTIVE") return fail(403, "STAFF_INACTIVE");
+  if (status !== "CLAIMED") return fail(400, status || "INVALID_CLAIM");
 
-  await audit("employee", session.staffId, "prize_claimed", { day_number: dayNumber, prize_code: prizeCode });
-  return response({ ok: true, already_claimed: false, prize: {
-    day_number: claim.day_number, code: claim.prize_code,
-    title: claim.prize_title_snapshot, text: claim.prize_text_snapshot,
-    claimed_at: claim.claimed_at,
-  } });
+  await audit("employee", session.staffId, "prize_claimed", {
+    day_number: dayNumber,
+    prize_code: claim.code,
+    prize_bank_id: claim.prize_id,
+  });
+  return response({
+    ok: true,
+    already_claimed: false,
+    prize: {
+      day_number: claim.day_number,
+      code: claim.code,
+      title: claim.title,
+      text: claim.text,
+      claimed_at: claim.claimed_at,
+    },
+  });
+}
+
+async function listPrizeBank() {
+  const { data: prizes, error } = await db.from("northstar_prize_bank")
+    .select("id,day_number,title,prize_text,created_at,claimed_by,claimed_at,claimed_code")
+    .order("day_number")
+    .order("created_at");
+  if (error) return fail(500, "PRIZE_BANK_LOAD_FAILED");
+
+  const staffIds = [...new Set((prizes ?? []).map((p) => p.claimed_by).filter(Boolean))] as string[];
+  const staffMap = new Map<string, Record<string, unknown>>();
+  if (staffIds.length) {
+    const { data: staff, error: staffError } = await db.from("northstar_staff")
+      .select("id,nickname")
+      .in("id", staffIds);
+    if (staffError) return fail(500, "PRIZE_BANK_LOAD_FAILED");
+    for (const person of staff ?? []) staffMap.set(person.id, person);
+  }
+
+  return response({
+    ok: true,
+    prizes: (prizes ?? []).map((p) => ({
+      ...p,
+      claimed_nickname: p.claimed_by ? staffMap.get(p.claimed_by)?.nickname ?? "Сотрудник" : null,
+      available: !p.claimed_at,
+    })),
+  });
+}
+
+async function addBankPrize(body: Record<string, unknown>) {
+  const dayNumber = Number(body.day_number);
+  const title = String(body.title ?? "").trim().slice(0, 100);
+  const prizeText = String(body.prize_text ?? "").trim().slice(0, 1200);
+  if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 14 || !title || !prizeText) {
+    return fail(400, "INVALID_PRIZE");
+  }
+
+  const { data, error } = await db.from("northstar_prize_bank").insert({
+    day_number: dayNumber,
+    title,
+    prize_text: prizeText,
+  }).select("id,day_number,title,prize_text,created_at,claimed_at").single();
+
+  if (error) {
+    console.error("prize_bank_insert_failed", error.code);
+    return fail(500, "PRIZE_BANK_ADD_FAILED");
+  }
+  await audit("chief", null, "prize_bank_added", { prize_id: data.id, day_number: dayNumber, title });
+  return response({ ok: true, prize: data });
+}
+
+async function deleteBankPrize(body: Record<string, unknown>) {
+  const prizeId = String(body.prize_id ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(prizeId)) return fail(400, "INVALID_PRIZE");
+
+  const { data, error } = await db.from("northstar_prize_bank")
+    .delete()
+    .eq("id", prizeId)
+    .is("claimed_at", null)
+    .select("id,day_number,title")
+    .maybeSingle();
+
+  if (error) return fail(500, "PRIZE_BANK_DELETE_FAILED");
+  if (!data) return fail(409, "PRIZE_ALREADY_CLAIMED_OR_NOT_FOUND");
+  await audit("chief", null, "prize_bank_deleted", { prize_id: data.id, day_number: data.day_number });
+  return response({ ok: true, deleted: data });
 }
 
 async function adminArchive() {
@@ -535,6 +603,9 @@ Deno.serve(async (req: Request) => {
     if (action === "create-staff") return await createStaff(body, session);
     if (action === "staff-list") return await adminStaffList();
     if (action === "archive") return await adminArchive();
+    if (action === "prize-bank") return await listPrizeBank();
+    if (action === "add-prize") return await addBankPrize(body);
+    if (action === "delete-prize") return await deleteBankPrize(body);
     if (action === "update-prize") return await updatePrize(body);
     if (action === "delete-staff-code" || action === "disable-staff") return await deleteStaffCode(body);
     if (action === "reset-employee-key") return await rotateEmployeeKey(body);
