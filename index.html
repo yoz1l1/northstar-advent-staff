@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b29">
-  <title>Northstar — зимние чудеса для команды</title>
+  <title>Weststar — зимние чудеса для команды</title>
   <style>
     *{box-sizing:border-box}
     body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#284b40,#0c211f 70%);color:#f7f0e2;font:16px system-ui,sans-serif}
@@ -15,7 +15,7 @@
   </style>
 </head>
 <body>
-  <main><div class="star">✦</div><h1>Northstar</h1><p>Загружаем зимнюю деревушку и адвент-календарь…</p></main>
+  <main><div class="star">✦</div><h1>Weststar</h1><p>Загружаем зимнюю деревушку и адвент-календарь…</p></main>
   <script>
     (async()=>{
       const parts=["01","02","03","04","05","06"];
@@ -30,12 +30,12 @@
       if(!("DecompressionStream" in window))throw new Error("Браузер устарел: обновите его для загрузки сайта.");
       const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
       const html=await new Response(stream).text();
-      if(!html.includes("<title>Northstar"))throw new Error("Файл сайта повреждён.");
+      if(!html.includes("<title>Weststar"))throw new Error("Файл сайта повреждён.");
       document.open();
       document.write(html);
       document.close();
     })().catch(error=>{
-      document.body.innerHTML="<main><div class='star'>✦</div><h1>Northstar</h1><p>Не удалось загрузить календарь.</p><p>"+String(error.message)+"</p><p>Обновите страницу через минуту.</p></main>";
+      document.body.innerHTML="<main><div class='star'>✦</div><h1>Weststar</h1><p>Не удалось загрузить календарь.</p><p>"+String(error.message)+"</p><p>Обновите страницу через минуту.</p></main>";
       console.error("Northstar loader:",error);
     });
   </script>
