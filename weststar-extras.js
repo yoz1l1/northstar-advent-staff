@@ -78,39 +78,32 @@
     if (!document.head || document.getElementById("wsx-winter-style")) return;
     const style = el("style", { id: "wsx-winter-style" });
     style.textContent = `
-      html{min-height:100%;background:#081326!important}
-      body{min-height:100vh;background:transparent!important;isolation:isolate}
-      body>*{position:relative;z-index:1}
-      body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
-      body:before{
-        background:
-          radial-gradient(ellipse at 14% 18%,rgba(67,117,174,.32),transparent 34%),
-          radial-gradient(ellipse at 83% 24%,rgba(126,91,177,.22),transparent 31%),
-          radial-gradient(ellipse at 68% 88%,rgba(27,139,145,.20),transparent 36%),
-          linear-gradient(135deg,#071326 0%,#102744 48%,#101b38 100%);
-      }
-      body:after{
-        opacity:.75;
-        background:
-          radial-gradient(circle at 18% 28%,rgba(188,216,255,.72) 0 2px,transparent 3px),
-          radial-gradient(circle at 76% 18%,rgba(227,197,143,.8) 0 2px,transparent 3px),
-          radial-gradient(circle at 88% 72%,rgba(188,216,255,.65) 0 1.5px,transparent 3px),
-          radial-gradient(circle at 34% 82%,rgba(227,197,143,.7) 0 1.5px,transparent 3px),
-          repeating-linear-gradient(135deg,transparent 0 74px,rgba(174,204,245,.045) 75px 76px,transparent 77px 148px);
-        -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 85%,transparent 100%);
-        mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 85%,transparent 100%);
-      }
-      body{background-image:
-        radial-gradient(ellipse 180px 180px at 8% 65%,transparent 58%,rgba(117,160,211,.13) 59% 60%,transparent 61%),
-        radial-gradient(ellipse 260px 260px at 92% 42%,transparent 62%,rgba(205,174,126,.13) 63% 64%,transparent 65%),
-        radial-gradient(ellipse 110px 110px at 72% 12%,transparent 58%,rgba(117,160,211,.11) 59% 61%,transparent 62%)!important;
-      }
-      @media(prefers-reduced-motion:no-preference){
-        body:after{animation:wsx-drift 32s linear infinite}
-        @keyframes wsx-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(18px,-12px,0)}}
-      }
+      html,body{min-height:100%;background:#101827!important;background-image:none!important}
+      body{min-height:100vh;isolation:isolate}
+      body:before,body:after{display:none!important;content:none!important;background:none!important}
+      *{background-image:none!important}
     `;
     document.head.append(style);
+
+    // Remove only oversized decorative artwork (such as the old village illustration),
+    // while leaving small interface icons untouched.
+    const stripDecorativeArtwork = () => {
+      document.querySelectorAll("svg,canvas,[style]").forEach(node => {
+        if (node.closest("#wsx-controls,#wsx-history-panel")) return;
+        const rect = node.getBoundingClientRect();
+        const large = rect.width > Math.max(320, innerWidth * 0.45) &&
+                      rect.height > Math.max(180, innerHeight * 0.30);
+        const positioned = ["fixed","absolute"].includes(getComputedStyle(node).position);
+        if (large && (node.tagName.toLowerCase() === "svg" || positioned)) {
+          node.style.setProperty("display","none","important");
+        }
+      });
+    };
+    stripDecorativeArtwork();
+    if (!window.__wsxPlainBgObserver && document.body) {
+      window.__wsxPlainBgObserver = new MutationObserver(stripDecorativeArtwork);
+      window.__wsxPlainBgObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
+    }
   }
 
   function ensureControls() {
