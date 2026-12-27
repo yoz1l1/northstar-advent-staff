@@ -30,21 +30,13 @@
       if(!("DecompressionStream" in window))throw new Error("Браузер устарел: обновите его для загрузки сайта.");
       const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
       let html=await new Response(stream).text();
-      // Keep visible calendar copy in sync with the 10-day Moscow schedule.
+      // Replace the legacy 14-day total across the decompressed app markup and inline scripts before they execute.
+      html=html.replace(/\\b14\\b/g,"10");
       // Remove the original inline village illustration from the actual app markup.
-      html=html.replace(/<svg(?=[^>]*\bclass=["'][^"']*\bvillage\b[^"']*["'])[^>]*>[\s\S]*?<\/svg>/i,"");
-      html=html.replace(/<div(?=[^>]*\bclass=["'][^"']*\bhero-ground\b[^"']*["'])[^>]*>\s*<\/div>/i,"");
+      html=html.replace(/<svg(?=[^>]*\\bclass=["'][^"']*\\bvillage\\b[^"']*["'])[^>]*>[\\s\\S]*?<\\/svg>/i,"");
+      html=html.replace(/<div(?=[^>]*\\bclass=["'][^"']*\\bhero-ground\\b[^"']*["'])[^>]*>\\s*<\\/div>/i,"");
       html=html.replace('<div class="ambient" aria-hidden="true"></div>',"");
       html=html.replace('<canvas id="snowfall" aria-hidden="true"></canvas>',"");
-      html=html.replace(/14\s+(дней|день|дня|окошек|окошка|призов)/gi,"10 $1");
-      // Catch count text even when markup/entities separate the number and label.
-      html=html.replace(/14(?=(?:\s|&nbsp;|&#160;|<[^>]*>)*призов)/gi,"10");
-      // Normalize all visible calendar counters to the 10-day schedule.
-      html=html.replace(/(\d+)\s*\/\s*14\b/g,"$1/10");
-      html=html.replace(/из\s*14\b/gi,"из 10");
-      html=html.replace(/14\s+(призов|сюрпризов|получено)/gi,"10 $1");
-      // Keep late-rendered employee counters correct, including numbers split across nested spans.
-      html=html.replace("</body>", '<script>(function(){const pattern=/(?:\d+\s*\/\s*14\b|из\s*14\b|\b14\s*(?:призов|сюрпризов|получено)\b)/i;const fix=()=>{const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(!/\b14\b/.test(node.nodeValue))continue;let parent=node.parentElement,matched=false,depth=0;while(parent&&depth<7){if(pattern.test(parent.textContent)){matched=true;break}parent=parent.parentElement;depth++}if(matched)node.nodeValue=node.nodeValue.replace(/\b14\b/g,"10");else node.nodeValue=node.nodeValue.replace(/(\d+)\s*\/\s*14\b/g,"$1/10").replace(/из\s*14\b/gi,"из 10").replace(/14\s+(призов|сюрпризов|получено)/gi,"10 $1")}};fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true})})();<\/script></body>');
       html=html.replace(/10 января/gi,"6 января");
       html=html.replace(/10\.01\.2027/g,"06.01.2027");
       html=html.replace(/10\/01\/2027/g,"06/01/2027");
