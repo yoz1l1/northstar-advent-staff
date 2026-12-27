@@ -76,39 +76,82 @@
     style.textContent = `
       html,body{min-height:100%;background:#0b211b!important;background-image:none!important}
       body{min-height:100vh;isolation:isolate;position:relative}
-      body:before,body:after,body *:before,body *:after{
-        box-shadow:none!important;filter:none!important;text-shadow:none!important;
-        animation:none!important;background-image:none!important
-      }
-      body:before,body:after,body *:before,body *:after{content:none!important;display:none!important}
-      body *{box-shadow:none!important;filter:none!important;animation:none!important;background-image:none!important}
+      body:before,body:after{display:none!important;content:none!important;background:none!important}
       body button,body [role="tab"],body nav a,body [role="navigation"] a{color:#f7f3e8!important}
       body button[aria-selected="true"],body [role="tab"][aria-selected="true"]{color:#fff8df!important}
-      #wsx-history-panel{filter:none!important;box-shadow:none!important}
+      .btn{color:#201b12!important}
+      #wsx-history-panel{filter:none!important;box-shadow:0 12px 40px #0009!important}
     `;
     document.head.append(style);
 
-    // Remove every legacy snow layer, canvas and atmospheric overlay. No snow or glow remains.
+    // Remove only legacy snowfall layers; do not strip the app's own gradients or decorations.
     const purgeEffects = () => {
       document.querySelectorAll(
         '#wsx-atmosphere,[id*="snow" i],[class*="snow" i],[id*="flake" i],[class*="flake" i],[id*="falling" i],[class*="falling" i],canvas'
       ).forEach(node => {
         if (!node.closest("#wsx-controls,#wsx-history-panel")) node.remove();
       });
-      document.querySelectorAll("body *").forEach(node => {
-        if (node.closest("#wsx-controls,#wsx-history-panel")) return;
-        const cs=getComputedStyle(node), rect=node.getBoundingClientRect();
-        // Remove image backgrounds even when the artwork is painted on a wrapper div.
-        if (cs.backgroundImage && cs.backgroundImage !== "none") node.style.setProperty("background-image","none","important");
-        if (cs.position==="fixed" && rect.height>2 && rect.width>innerWidth*.45) node.style.setProperty("display","none","important");
-        if ((node.tagName==="IMG" || node.tagName==="PICTURE" || node.tagName==="SVG") &&
-            rect.width>Math.max(180,innerWidth*.18) && rect.height>Math.max(80,innerHeight*.12)) node.remove();
-      });
     };
     purgeEffects();
     if (!window.__wsxEffectPurgeObserver && document.body) {
       window.__wsxEffectPurgeObserver = new MutationObserver(purgeEffects);
-      window.__wsxEffectPurgeObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
+      window.__wsxEffectPurgeObserver.observe(document.body,{childList:true,subtree:true});
+    }
+
+    // Re-trigger the prize entrance whenever the modal changes from hidden to visible.
+    const modal=document.getElementById("prize-modal");
+    if(modal && !modal.dataset.wsxRevealBound){
+      modal.dataset.wsxRevealBound="1";
+      let wasVisible=modal.classList.contains("show");
+      const observer=new MutationObserver(()=>{
+        const visible=modal.classList.contains("show");
+        if(visible && !wasVisible){
+          wasVisible=true;
+          modal.classList.remove("wsx-prize-reveal");
+          void modal.offsetWidth;
+          modal.classList.add("wsx-prize-reveal");
+        }else if(!visible && wasVisible){
+          wasVisible=false;
+          modal.classList.remove("wsx-prize-reveal");
+        }
+      });
+      observer.observe(modal,{attributes:true,attributeFilter:["class"]});
+    }
+
+    if(!document.getElementById("wsx-prize-polish")){
+      const polish=el("style",{id:"wsx-prize-polish"});
+      polish.textContent=`
+        /* Softer, consistent forest-green and warm-gold surfaces. */
+        .nav,.admin-tabs{border-color:rgba(225,213,181,.22)!important;background-color:rgba(7,25,24,.38)!important}
+        .nav a,.nav button,.admin-tabs button{color:rgba(247,240,226,.86)!important}
+        .nav a:hover,.nav button:hover,.admin-tabs button:hover{color:#f2d89e!important}
+        .admin-tabs button.active{color:#f2d89e!important;background:rgba(215,184,122,.13)!important}
+        .calendar-frame{border-color:rgba(224,202,154,.30)!important;background:linear-gradient(145deg,rgba(26,54,49,.92),rgba(10,29,27,.95))!important;box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.045)!important}
+        .day{border-color:rgba(229,211,169,.25)!important;background:linear-gradient(150deg,rgba(57,83,70,.90),rgba(22,48,42,.98))!important;box-shadow:inset 0 1px rgba(255,255,255,.07),0 8px 19px rgba(0,0,0,.14)!important;transition:transform .42s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s,background .35s!important}
+        .day.available{border-color:rgba(222,194,132,.56)!important;background:linear-gradient(150deg,rgba(78,101,74,.96),rgba(29,58,47,.99))!important}
+        .day.available:hover{border-color:rgba(247,220,164,.9)!important;box-shadow:0 15px 30px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.11),0 0 24px rgba(219,184,111,.11)!important}
+        .day.claimed{border-color:rgba(226,190,123,.62)!important;background:linear-gradient(150deg,rgba(100,77,55,.91),rgba(52,43,34,.98))!important}
+        .story-panel,.login-card,.progress-card,.stat,.admin-panel{border-color:rgba(225,207,164,.24)!important;box-shadow:0 12px 34px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.035)!important}
+        input,select,textarea{border-color:rgba(225,207,164,.25)!important;background-color:rgba(7,25,23,.55)!important;color:#f7f0e2!important;transition:border-color .25s,box-shadow .25s,background-color .25s!important}
+        input:focus,select:focus,textarea:focus{border-color:rgba(230,199,135,.72)!important;box-shadow:0 0 0 3px rgba(215,184,122,.12)!important;outline:none!important}
+        .btn{box-shadow:0 7px 22px rgba(190,151,82,.16),inset 0 1px rgba(255,255,255,.22)!important}
+        .btn:hover{filter:brightness(1.055)}
+        .modal-backdrop.show{animation:wsx-backdrop-in .42s ease-out both!important}
+        .prize-modal.wsx-prize-reveal{transform-origin:50% 65%;animation:wsx-prize-rise .82s cubic-bezier(.16,1,.3,1) both!important;will-change:transform,opacity,filter}
+        .prize-modal.wsx-prize-reveal>*{animation:wsx-prize-content .55s cubic-bezier(.2,.8,.2,1) both}
+        .prize-modal.wsx-prize-reveal>*:nth-child(1){animation-delay:.04s}
+        .prize-modal.wsx-prize-reveal>*:nth-child(2){animation-delay:.10s}
+        .prize-modal.wsx-prize-reveal>*:nth-child(3){animation-delay:.16s}
+        .prize-modal.wsx-prize-reveal>*:nth-child(4){animation-delay:.22s}
+        .prize-modal.wsx-prize-reveal>*:nth-child(5){animation-delay:.28s}
+        .prize-modal.wsx-prize-reveal .prize-star{animation:wsx-star-intro .72s .08s cubic-bezier(.16,1,.3,1) both,starPulse 2.5s .9s ease-in-out infinite}
+        @keyframes wsx-backdrop-in{from{opacity:0}to{opacity:1}}
+        @keyframes wsx-prize-rise{0%{opacity:0;transform:translate3d(0,24px,0) scale(.955);filter:blur(7px)}62%{opacity:1;transform:translate3d(0,-3px,0) scale(1.008);filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+        @keyframes wsx-prize-content{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+        @keyframes wsx-star-intro{0%{opacity:0;transform:scale(.55) rotate(-14deg)}68%{opacity:1;transform:scale(1.13) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+        @media(prefers-reduced-motion:reduce){.modal-backdrop.show,.prize-modal.wsx-prize-reveal,.prize-modal.wsx-prize-reveal>*,.prize-modal.wsx-prize-reveal .prize-star{animation:none!important;filter:none!important;transform:none!important}}
+      `;
+      document.head.append(polish);
     }
   }
 
