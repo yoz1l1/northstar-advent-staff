@@ -76,71 +76,38 @@
     style.textContent = `
       html,body{min-height:100%;background:#0b211b!important;background-image:none!important}
       body{min-height:100vh;isolation:isolate;position:relative}
-      body:before,body:after{display:none!important;content:none!important;background:none!important}
-      *{background-image:none!important}
-      body button,body [role="tab"],body nav a,body [role="navigation"] a{color:#f7f3e8!important;text-shadow:0 1px 2px #071a14!important}
+      body:before,body:after,body *:before,body *:after{
+        box-shadow:none!important;filter:none!important;text-shadow:none!important;
+        animation:none!important;background-image:none!important
+      }
+      body:before,body:after,body *:before,body *:after{content:none!important;display:none!important}
+      body *{box-shadow:none!important;filter:none!important;animation:none!important;background-image:none!important}
+      body button,body [role="tab"],body nav a,body [role="navigation"] a{color:#f7f3e8!important}
       body button[aria-selected="true"],body [role="tab"][aria-selected="true"]{color:#fff8df!important}
-      #wsx-atmosphere{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20;contain:strict}
-      #wsx-atmosphere:before{content:"";position:absolute;inset:-15%;background:
-        radial-gradient(ellipse at 18% 22%,rgba(139,190,255,.13),transparent 42%),
-        radial-gradient(ellipse at 82% 68%,rgba(155,190,255,.10),transparent 44%),
-        radial-gradient(ellipse at 52% 105%,rgba(225,237,255,.08),transparent 38%);
-        animation:wsx-glow 12s ease-in-out infinite alternate}
-      .wsx-flake{position:absolute;top:-12px;left:var(--x);width:var(--size);height:var(--size);
-        border-radius:50%;background:rgba(245,250,255,var(--alpha));box-shadow:0 0 7px rgba(205,228,255,.65);
-        opacity:0;animation:wsx-fall var(--duration) linear var(--delay) infinite}
-      @keyframes wsx-fall{0%{transform:translate3d(0,-3vh,0);opacity:0}
-        8%{opacity:var(--alpha)}90%{opacity:var(--alpha)}100%{transform:translate3d(var(--drift),108vh,0);opacity:0}}
-      @keyframes wsx-glow{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
-      @media(prefers-reduced-motion:reduce){.wsx-flake,#wsx-atmosphere:before{animation:none!important}.wsx-flake{display:none}}
+      #wsx-history-panel{filter:none!important;box-shadow:none!important}
     `;
     document.head.append(style);
 
-    // Remove the old large village artwork and any stale snow/trail overlays.
-    const removeOldSnow = () => {
-      document.querySelectorAll("img,picture,svg,canvas").forEach(node => {
-        if (node.closest("#wsx-controls,#wsx-history-panel,#wsx-atmosphere")) return;
-        const rect=node.getBoundingClientRect();
-        if (rect.width > Math.max(260,innerWidth*.22) && rect.height > Math.max(100,innerHeight*.16)) node.remove();
+    // Remove every legacy snow layer, canvas and atmospheric overlay. No snow or glow remains.
+    const purgeEffects = () => {
+      document.querySelectorAll(
+        '#wsx-atmosphere,[id*="snow" i],[class*="snow" i],[id*="flake" i],[class*="flake" i],[id*="falling" i],[class*="falling" i],canvas'
+      ).forEach(node => {
+        if (!node.closest("#wsx-controls,#wsx-history-panel")) node.remove();
       });
       document.querySelectorAll("body *").forEach(node => {
-        if (node.closest("#wsx-controls,#wsx-history-panel,#wsx-atmosphere")) return;
-        const rect=node.getBoundingClientRect();
-        if (rect.width < innerWidth*.42 || rect.height < innerHeight*.22) return;
+        if (node.closest("#wsx-controls,#wsx-history-panel")) return;
         const cs=getComputedStyle(node);
-        if (cs.backgroundImage && cs.backgroundImage !== "none") node.style.setProperty("background-image","none","important");
-      });
-      document.querySelectorAll(
-        '[id*="snow" i],[class*="snow" i],[id*="flake" i],[class*="flake" i],[id*="falling" i],[class*="falling" i]'
-      ).forEach(node => {
-        if (node.id !== "wsx-atmosphere" && !node.closest("#wsx-controls,#wsx-history-panel")) node.remove();
-      });
-      document.querySelectorAll("canvas").forEach(node => {
-        const rect=node.getBoundingClientRect();
-        const cs=getComputedStyle(node);
-        if(rect.width>=innerWidth*.7 && rect.height>=innerHeight*.5 &&
-           ["fixed","absolute"].includes(cs.position)) node.remove();
+        if (cs.position==="fixed" && node.getBoundingClientRect().height>2 &&
+            node.getBoundingClientRect().width>innerWidth*.45) {
+          node.style.setProperty("display","none","important");
+        }
       });
     };
-    removeOldSnow();
-    if (!window.__wsxOldSnowObserver && document.body) {
-      window.__wsxOldSnowObserver = new MutationObserver(removeOldSnow);
-      window.__wsxOldSnowObserver.observe(document.body,{childList:true,subtree:true});
-    }
-
-    if (!document.getElementById("wsx-atmosphere")) {
-      const atmosphere=el("div",{id:"wsx-atmosphere","aria-hidden":"true"});
-      for(let i=0;i<58;i++){
-        const flake=el("i",{class:"wsx-flake"});
-        flake.style.setProperty("--x",(Math.random()*100)+"%");
-        flake.style.setProperty("--size",(1.5+Math.random()*3.2)+"px");
-        flake.style.setProperty("--alpha",(0.32+Math.random()*.48).toFixed(2));
-        flake.style.setProperty("--duration",(9+Math.random()*15)+"s");
-        flake.style.setProperty("--delay",(-Math.random()*24)+"s");
-        flake.style.setProperty("--drift",(-55+Math.random()*110)+"px");
-        atmosphere.append(flake);
-      }
-      document.body.append(atmosphere);
+    purgeEffects();
+    if (!window.__wsxEffectPurgeObserver && document.body) {
+      window.__wsxEffectPurgeObserver = new MutationObserver(purgeEffects);
+      window.__wsxEffectPurgeObserver.observe(document.body,{childList:true,subtree:true});
     }
   }
 
