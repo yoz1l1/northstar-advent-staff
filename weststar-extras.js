@@ -4,9 +4,7 @@
   const originalFetch = window.fetch.bind(window);
   let latestPrizes = [];
   let panel, historyButton, musicButton;
-  const playlist = [
-    { title: "Jingle Bells · инструментальная версия", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Anonimo_-_Jingle_Bells_%28sintetizzatore%29.ogg" }
-  ];
+  const rhythmTitle = "Новогодний ритм · колокольчики";
   let audio = null, trackIndex = 0, musicOn = false;
 
   window.fetch = async (...args) => {
@@ -133,7 +131,7 @@
     historyButton = el("button", { id: "wsx-history-button", type: "button" }, "🎁 Мои призы");
     historyButton.hidden = true;
     historyButton.addEventListener("click", () => { renderHistory(); panel.hidden = !panel.hidden; });
-    musicButton = el("button", { id: "wsx-music-button", type: "button", "aria-pressed": "false" }, "♫ Включить музыку");
+    musicButton = el("button", { id: "wsx-music-button", type: "button", "aria-pressed": "false" }, "♫ Включить ритм");
     musicButton.addEventListener("click", toggleMusic);
     controls.append(historyButton, musicButton);
     panel = el("aside", { id: "wsx-history-panel", "aria-label": "Мои призы" });
@@ -141,42 +139,61 @@
     document.body.append(controls, panel);
   }
 
-  function setTrack(index) {
-    trackIndex = (index + playlist.length) % playlist.length;
-    if (!audio) {
-      audio = new Audio();
-      audio.preload = "none";
-      audio.volume = 0.32;
-      audio.addEventListener("ended", () => setTrack(trackIndex + 1));
-      audio.addEventListener("error", () => { if (musicOn) setTrack(trackIndex + 1); });
+  let audioContext = null, rhythmTimer = null, rhythmStep = 0;
+  function playRhythmStep() {
+    if (!audioContext || !musicOn) return;
+    const t = audioContext.currentTime;
+    const step = rhythmStep % 8;
+    // Original synthesized festive percussion: soft kick, woodblock and bright sleigh-bell ticks.
+    if (step === 0 || step === 4) {
+      const kick = audioContext.createOscillator(), gain = audioContext.createGain();
+      kick.type = "sine"; kick.frequency.setValueAtTime(105,t); kick.frequency.exponentialRampToValueAtTime(48,t+0.12);
+      gain.gain.setValueAtTime(0.24,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+      kick.connect(gain); gain.connect(audioContext.destination); kick.start(t); kick.stop(t+0.17);
     }
-    audio.src = playlist[trackIndex].url;
-    if (musicOn) audio.play().catch(() => {
-      musicOn = false;
-      musicButton.textContent = "♫ Включить музыку";
-      musicButton.setAttribute("aria-pressed", "false");
-    });
-    if (musicButton) musicButton.textContent = musicOn
-      ? "♫ " + playlist[trackIndex].title + " · Выключить"
-      : "♫ Включить музыку";
+    if (step === 2 || step === 6) {
+      const wood = audioContext.createOscillator(), gain = audioContext.createGain();
+      wood.type = "triangle"; wood.frequency.setValueAtTime(780,t);
+      gain.gain.setValueAtTime(0.075,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.045);
+      wood.connect(gain); gain.connect(audioContext.destination); wood.start(t); wood.stop(t+0.05);
+    }
+    if (step % 2 === 0 || step === 7) {
+      [2150,2780,3460].forEach((freq,i) => {
+        const bell=audioContext.createOscillator(), gain=audioContext.createGain();
+        bell.type="sine"; bell.frequency.value=freq*(step===7?1.08:1);
+        gain.gain.setValueAtTime(i===0?0.035:0.018,t);
+        gain.gain.exponentialRampToValueAtTime(0.001,t+0.22);
+        bell.connect(gain); gain.connect(audioContext.destination); bell.start(t); bell.stop(t+0.23);
+      });
+    }
+    rhythmStep++;
+  }
+  function startRhythm() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioContext) audioContext = new AudioCtx();
+    audioContext.resume();
+    rhythmStep=0;
+    playRhythmStep();
+    rhythmTimer=window.setInterval(playRhythmStep,250);
+    if (musicButton) musicButton.textContent = "♫ " + rhythmTitle + " · Выключить";
+  }
+  function stopRhythm() {
+    if (rhythmTimer) window.clearInterval(rhythmTimer);
+    rhythmTimer=null;
+    if (audioContext) audioContext.suspend();
+    if (musicButton) musicButton.textContent = "♫ Включить ритм";
   }
 
   function toggleMusic() {
     if (musicOn) {
       musicOn = false;
-      if (audio) audio.pause();
-      musicButton.textContent = "♫ Включить музыку";
+      stopRhythm();
       musicButton.setAttribute("aria-pressed", "false");
       return;
     }
     musicOn = true;
-    if (!audio) setTrack(trackIndex);
-    else audio.play().catch(() => {
-      musicOn = false;
-      musicButton.textContent = "♫ Включить музыку";
-      musicButton.setAttribute("aria-pressed", "false");
-    });
-    musicButton.textContent = "♫ " + playlist[trackIndex].title + " · Выключить";
+    startRhythm();
     musicButton.setAttribute("aria-pressed", "true");
   }
 
