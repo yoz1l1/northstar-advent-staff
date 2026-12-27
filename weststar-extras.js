@@ -78,6 +78,8 @@
       body{min-height:100vh;isolation:isolate;position:relative}
       body:before,body:after{display:none!important;content:none!important;background:none!important}
       *{background-image:none!important}
+      body button,body [role="tab"],body nav a,body [role="navigation"] a{color:#f7f3e8!important;text-shadow:0 1px 2px #071a14!important}
+      body button[aria-selected="true"],body [role="tab"][aria-selected="true"]{color:#fff8df!important}
       #wsx-atmosphere{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20;contain:strict}
       #wsx-atmosphere:before{content:"";position:absolute;inset:-15%;background:
         radial-gradient(ellipse at 18% 22%,rgba(139,190,255,.13),transparent 42%),
@@ -94,8 +96,20 @@
     `;
     document.head.append(style);
 
-    // Keep the page's background plain and remove leftover snow layers from older versions.
+    // Remove the old large village artwork and any stale snow/trail overlays.
     const removeOldSnow = () => {
+      document.querySelectorAll("img,picture,svg,canvas").forEach(node => {
+        if (node.closest("#wsx-controls,#wsx-history-panel,#wsx-atmosphere")) return;
+        const rect=node.getBoundingClientRect();
+        if (rect.width > Math.max(260,innerWidth*.22) && rect.height > Math.max(100,innerHeight*.16)) node.remove();
+      });
+      document.querySelectorAll("body *").forEach(node => {
+        if (node.closest("#wsx-controls,#wsx-history-panel,#wsx-atmosphere")) return;
+        const rect=node.getBoundingClientRect();
+        if (rect.width < innerWidth*.42 || rect.height < innerHeight*.22) return;
+        const cs=getComputedStyle(node);
+        if (cs.backgroundImage && cs.backgroundImage !== "none") node.style.setProperty("background-image","none","important");
+      });
       document.querySelectorAll(
         '[id*="snow" i],[class*="snow" i],[id*="flake" i],[class*="flake" i],[id*="falling" i],[class*="falling" i]'
       ).forEach(node => {
