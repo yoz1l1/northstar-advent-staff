@@ -37,7 +37,7 @@
       html=html.replace(/10\/01\/2027/g,"06/01/2027");
       if(!html.includes("<title>Weststar"))throw new Error("Файл сайта повреждён.");
       // Load prize-history and licensed festive-music controls before the app scripts.
-      html=html.replace("</head>", '<script src="./weststar-extras.js?v=9"><\/script></head>');
+      html=html.replace("</head>", '<script src="./weststar-extras.js?v=10"><\/script></head>');
       document.open();
       document.write(html);
       document.close();
