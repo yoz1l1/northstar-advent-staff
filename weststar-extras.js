@@ -139,7 +139,7 @@
         input,select,textarea{border-color:rgba(225,207,164,.25)!important;background-color:rgba(7,25,23,.55)!important;color:#f7f0e2!important;transition:border-color .25s,box-shadow .25s,background-color .25s!important}
         input:focus,select:focus,textarea:focus{border-color:rgba(230,199,135,.72)!important;box-shadow:0 0 0 3px rgba(215,184,122,.12)!important;outline:none!important}
         .btn{box-shadow:0 7px 22px rgba(190,151,82,.16),inset 0 1px rgba(255,255,255,.22)!important}
-        .btn:not(.btn-outline){color:#201b12!important}
+        .btn:not(.btn-outline):not(.btn-danger):not(.btn-success):not(.btn-secondary):not(.danger):not(.success){color:#201b12!important;background:linear-gradient(135deg,#ead8ac,#c7a86c)!important;border-color:rgba(255,244,216,.58)!important;text-shadow:none!important}
         .btn.btn-outline,button[id*="logout"],a[id*="logout"]{color:#f7f0e2!important;background:rgba(255,255,255,.055)!important;border-color:rgba(229,211,169,.48)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important}
         .btn.btn-outline:hover,button[id*="logout"]:hover,a[id*="logout"]:hover{color:#f2d89e!important;background:rgba(215,184,122,.13)!important;border-color:rgba(242,216,158,.72)!important}
         .btn:hover{filter:brightness(1.055)}
