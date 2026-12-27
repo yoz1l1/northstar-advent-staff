@@ -78,16 +78,39 @@
     if (!document.head || document.getElementById("wsx-winter-style")) return;
     const style = el("style", { id: "wsx-winter-style" });
     style.textContent = `
-      html{background:#071426!important}body{background:transparent!important}body>*{position:relative;z-index:1}
-      body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(180deg,rgba(5,15,34,.10),rgba(5,15,34,.16)),var(--wsx-winter-image);background-size:cover;background-position:center;background-repeat:no-repeat}
+      html{min-height:100%;background:#081326!important}
+      body{min-height:100vh;background:transparent!important;isolation:isolate}
+      body>*{position:relative;z-index:1}
+      body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
+      body:before{
+        background:
+          radial-gradient(ellipse at 14% 18%,rgba(67,117,174,.32),transparent 34%),
+          radial-gradient(ellipse at 83% 24%,rgba(126,91,177,.22),transparent 31%),
+          radial-gradient(ellipse at 68% 88%,rgba(27,139,145,.20),transparent 36%),
+          linear-gradient(135deg,#071326 0%,#102744 48%,#101b38 100%);
+      }
+      body:after{
+        opacity:.75;
+        background:
+          radial-gradient(circle at 18% 28%,rgba(188,216,255,.72) 0 2px,transparent 3px),
+          radial-gradient(circle at 76% 18%,rgba(227,197,143,.8) 0 2px,transparent 3px),
+          radial-gradient(circle at 88% 72%,rgba(188,216,255,.65) 0 1.5px,transparent 3px),
+          radial-gradient(circle at 34% 82%,rgba(227,197,143,.7) 0 1.5px,transparent 3px),
+          repeating-linear-gradient(135deg,transparent 0 74px,rgba(174,204,245,.045) 75px 76px,transparent 77px 148px);
+        -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 85%,transparent 100%);
+        mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 85%,transparent 100%);
+      }
+      body{background-image:
+        radial-gradient(ellipse 180px 180px at 8% 65%,transparent 58%,rgba(117,160,211,.13) 59% 60%,transparent 61%),
+        radial-gradient(ellipse 260px 260px at 92% 42%,transparent 62%,rgba(205,174,126,.13) 63% 64%,transparent 65%),
+        radial-gradient(ellipse 110px 110px at 72% 12%,transparent 58%,rgba(117,160,211,.11) 59% 61%,transparent 62%)!important;
+      }
+      @media(prefers-reduced-motion:no-preference){
+        body:after{animation:wsx-drift 32s linear infinite}
+        @keyframes wsx-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(18px,-12px,0)}}
+      }
     `;
     document.head.append(style);
-    fetch("./abstract-winter.webp.b64?v=1",{cache:"force-cache"}).then(r=>r.ok?r.text():Promise.reject()).then(b64=>{
-      const binary=atob(b64.trim());
-      const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
-      const url=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));
-      document.documentElement.style.setProperty("--wsx-winter-image","url('"+url+"')");
-    }).catch(()=>{});
   }
 
   function ensureControls() {
